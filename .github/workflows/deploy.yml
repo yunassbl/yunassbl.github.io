@@ -30,6 +30,16 @@ jobs:
         if: github.event_name == 'push' && github.ref == 'refs/heads/main'
         with:
           path: dist
+      - name: Save reports on verification failure
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: verification-reports
+          path: |
+            .lighthouseci/
+            playwright-report/
+          include-hidden-files: true
+          retention-days: 14
 
   deploy:
     needs: verify

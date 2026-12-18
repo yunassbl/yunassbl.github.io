@@ -11,7 +11,7 @@
         "http://localhost/cases/one-suite/",
         "http://localhost/resume/"
       ],
-      "numberOfRuns": 1,
+      "numberOfRuns": 3,
       "settings": {
         "onlyCategories": ["performance", "accessibility", "seo"],
         "formFactor": "mobile"

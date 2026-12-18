@@ -38,7 +38,7 @@ npm run preview
 
 Playwright는 Chromium과 WebKit에서 화면 동작과 인쇄 스타일을 검사합니다. Chromium에서는 경력기술서를 배경 그래픽 없이 PDF로 출력해 A4 두 쪽 이내인지도 확인합니다. 페이지별 동작과 검증은 `tests/pages/`에, 시나리오는 `tests/*.spec.ts`에 있습니다. 화면 이동은 실제 휠 입력과 키보드로 확인하고, axe로 심각한 접근성 위반을 검사합니다. 내부 링크는 로컬 빌드에서 확인하고 외부 링크는 실제 주소에 요청합니다.
 
-Lighthouse CI는 메인, 사례 5개, 경력기술서를 모바일 설정으로 점검합니다. 성능 90점, 접근성 95점, SEO 95점이 최소 기준입니다. 검색에서 제외한 404 페이지는 Playwright와 axe로 검사합니다.
+Lighthouse CI는 메인, 사례 5개, 경력기술서까지 7페이지를 모바일 설정으로 각각 3회 측정합니다. 페이지마다 성능, 접근성, SEO 각 항목의 최고점으로 통과 여부를 판단합니다(`optimistic`). 최소 기준은 성능 90점, 접근성 95점, SEO 95점입니다. 검색에서 제외한 404 페이지는 Playwright와 axe로 검사합니다.
 
 ## 테스트 결과와 배포
 
@@ -47,3 +47,5 @@ Lighthouse CI는 메인, 사례 5개, 경력기술서를 모바일 설정으로 
 GitHub Actions에서는 리포트 상단에 해당 실행 주소를 추가하고 실행 요약에도 같은 결과를 남깁니다. `npm run test:report`는 두 브라우저에서 푸터 링크를 직접 열어 날짜, 통과 수와 목록을 대조합니다. 이 검사는 리포트를 만든 뒤 별도로 실행하므로 푸터의 통과 수에 포함되지 않습니다. 상세 HTML 리포트는 `npx playwright show-report`로 확인할 수 있습니다.
 
 GitHub Actions는 push와 pull request마다 검사합니다. 모든 검사를 통과한 main 브랜치의 push만 GitHub Pages에 배포합니다. 게시 대상은 `dist/`입니다.
+
+`verify` 작업이 실패하면 그때까지 생성된 Lighthouse CI와 Playwright 리포트를 `verification-reports` 아티팩트로 14일간 보관합니다. GitHub Actions의 해당 실행 화면에서 내려받아 회차별 측정값과 테스트 실패 내역을 확인할 수 있습니다.
