@@ -1,0 +1,36 @@
+import type { MarkdownInstance } from 'astro';
+import { appium, duplicateRequest } from './site';
+
+interface CaseContent {
+  title: string;
+  description: string;
+  summary: string;
+  tag: string;
+  role: string;
+  environment: string;
+  situationTitle?: string;
+  situation: string;
+  story: [string, string][];
+}
+
+const articles = import.meta.glob<MarkdownInstance<CaseContent>>('../content/cases/*.md', {
+  eager: true,
+});
+
+const order = ['filter-api', 'pen-stroke', 'camera-state', 'sales-stats', 'one-suite'];
+
+export const cases = order.map((slug) => {
+  const { frontmatter, Content } = articles[`../content/cases/${slug}.md`];
+  return { ...frontmatter, slug, href: `/cases/${slug}/`, Content };
+});
+export const others = [appium, duplicateRequest];
+
+export const caseLabels = {
+  role: '맡은 일',
+  environment: '환경',
+  tag: '기술',
+  situation: '상황',
+  next: '다음 사례',
+  stroke: ['입력한 글씨', '수정 전', '수정 후'],
+  example: '원리를 설명하기 위해 다시 만든 예시입니다.',
+};

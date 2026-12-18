@@ -1,0 +1,66 @@
+---
+import { ui } from '../data/site';
+import { cases, others } from '../data/cases';
+import StrokeExample from './StrokeExample.astro';
+
+interface Props {
+  number: string;
+  label: string;
+}
+const { number, label } = Astro.props;
+---
+
+<section aria-label={label}>
+  {cases.map((c, i) => (
+    <div class="s" data-k="cases" id={i === 0 ? 'cases' : undefined}>
+      <article class="in split">
+        <div>
+          <p class="no">
+            {number}
+            <span>
+              {label} {i + 1}/{cases.length}
+            </span>
+          </p>
+          <h2>{c.title}</h2>
+          <p class="lead">{c.summary}</p>
+          <p class="dim small">{c.tag}</p>
+          <a class="more" href={c.href}>
+            {ui.more}
+            <span class="vh"> {c.title}</span>
+          </a>
+        </div>
+        <div class="card story">
+          {c.slug === 'pen-stroke' && <StrokeExample />}
+          <dl>
+            {c.story.map(([title, body]) => (
+              <>
+                <dt>{title}</dt>
+                <dd>{body}</dd>
+              </>
+            ))}
+          </dl>
+        </div>
+      </article>
+    </div>
+  ))}
+  <div class="s" data-k="cases">
+    <div class="in">
+      <p class="no">
+        {number}
+        <span>{label}</span>
+      </p>
+      <h2>{ui.other}</h2>
+      <ul class="rows others">
+        {others.map((c) => (
+          <li>
+            <h3>{c.title}</h3>
+            <div>
+              <p>{c.summary}</p>
+              {c.tag && <p class="dim small">{c.tag}</p>}
+            </div>
+          </li>
+        ))}
+      </ul>
+    </div>
+  </div>
+</section>

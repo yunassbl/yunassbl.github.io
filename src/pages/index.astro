@@ -1,0 +1,47 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { profile, sections, numberLabel } from '../data/site';
+import Intro from '../components/Intro.astro';
+import CaseList from '../components/CaseList.astro';
+import Career from '../components/Career.astro';
+import Way from '../components/Way.astro';
+import Projects from '../components/Projects.astro';
+import Contact from '../components/Contact.astro';
+
+const views = { intro: Intro, career: Career, way: Way, projects: Projects, contact: Contact };
+---
+
+<Layout title={profile.title} description={profile.intro.join(' ')}>
+  <main id="main">
+    {sections.map((section, i) => {
+      const number = numberLabel(i + 1);
+      if (section.id === 'cases') return <CaseList number={number} label={section.label} />;
+      const View = views[section.id];
+      const intro = section.id === 'intro';
+      return (
+        <section
+          class:list={['s', { hero: intro }]}
+          id={section.id}
+          data-k={section.id}
+          aria-labelledby={intro ? undefined : 'h-' + section.id}
+        >
+          <div class="in">
+            {!intro && (
+              <>
+                <p class="no" aria-hidden="true">
+                  {number}
+                </p>
+                <h2 id={'h-' + section.id}>{section.label}</h2>
+                {'subtitle' in section && <p class="sub">{section.subtitle}</p>}
+              </>
+            )}
+            <View />
+          </div>
+        </section>
+      );
+    })}
+  </main>
+  <script>
+    import '../scripts/home';
+  </script>
+</Layout>

@@ -1,0 +1,41 @@
+---
+import { profile, ui } from '../data/site';
+---
+
+<div>
+  <h1>{profile.name}</h1>
+  <p class="role">{profile.role}</p>
+  <p class="say">
+    {profile.headline[0]}
+    <br />
+    {profile.headline[1]}
+  </p>
+  <p class="lead">
+    {profile.intro[0]}
+    <br />
+    {profile.intro[1]}
+  </p>
+  <div class="btns">
+    <a class="btn main" href="#cases">
+      {ui.viewCases}
+    </a>
+    <a class="btn" href="#contact">
+      {ui.reachOut}
+    </a>
+  </div>
+</div>
+<dl>
+  {profile.facts.map((fact) => (
+    <>
+      <dt>{fact.label}</dt>
+      <dd>
+        {fact.lines.map((line, i) => (
+          <>
+            {i > 0 && <br />}
+            {line}
+          </>
+        ))}
+      </dd>
+    </>
+  ))}
+</dl>

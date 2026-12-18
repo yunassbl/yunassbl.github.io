@@ -1,0 +1,17 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { ui, profile } from '../data/site';
+---
+
+<Layout title={'404 · ' + profile.title} description={ui.missingHelp} missing>
+  <main id="main" class="s">
+    <div class="in">
+      <p class="no">404</p>
+      <h1>{ui.missing}</h1>
+      <p class="lead">{ui.missingHelp}</p>
+      <a class="more" href="/">
+        {ui.back}
+      </a>
+    </div>
+  </main>
+</Layout>

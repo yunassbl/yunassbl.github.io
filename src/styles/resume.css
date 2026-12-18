@@ -1,0 +1,165 @@
+.doc .who {
+  margin-top: 14px;
+  color: var(--dim);
+}
+.doc .url {
+  display: none;
+}
+.doc .print {
+  margin-top: 22px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  font-weight: 600;
+  cursor: pointer;
+}
+.doc .sum {
+  margin-top: 28px;
+  font-size: 18px;
+  line-height: 1.7;
+}
+.doc h2 {
+  margin-top: 48px;
+}
+.doc .job {
+  margin-top: 24px;
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.doc .job h3 {
+  font-size: 20px;
+  margin-bottom: 8px;
+}
+.doc .job h3 span {
+  margin-left: 14px;
+  font-size: 15.5px;
+  font-weight: 400;
+  color: var(--dim);
+}
+.doc .top-line {
+  font-size: 16.5px;
+}
+.doc .print[hidden] {
+  display: none;
+}
+@media screen and (max-width: 540px) {
+  .doc .job h3 span {
+    display: block;
+    margin-left: 0;
+  }
+}
+@media print {
+  @page {
+    size: A4;
+    margin: 14mm 15mm;
+  }
+  html:root {
+    --bg: #fff;
+    --panel: #fff;
+    --line: #ccc;
+    --ink: #111;
+    --dim: #333;
+    --accent: #b34700;
+    --on: #fff;
+    --side: 0px;
+    color-scheme: light;
+  }
+  .side,
+  .top,
+  .skip,
+  .print {
+    display: none !important;
+  }
+  body {
+    font-size: 10pt;
+    line-height: 1.5;
+  }
+  .resume .case {
+    max-width: none;
+    padding: 0;
+  }
+  .resume .case h1 {
+    font-size: 20pt;
+  }
+  .resume .case h2 {
+    margin-top: 14pt;
+    font-size: 13pt;
+    break-after: avoid;
+  }
+  .resume .case h2 + * {
+    margin-top: 5pt;
+  }
+  .doc .who {
+    margin-top: 4pt;
+  }
+  .doc .url {
+    display: inline;
+    margin-left: 10pt;
+  }
+  .doc .sum {
+    margin-top: 8pt;
+    font-size: 10.5pt;
+  }
+  .doc .job {
+    margin-top: 8pt;
+    padding-top: 7pt;
+    break-inside: avoid;
+  }
+  .doc .job h3 {
+    font-size: 11.5pt;
+    margin-bottom: 2pt;
+    break-after: avoid;
+  }
+  .doc .job h3 span {
+    font-size: 9.5pt;
+  }
+  .doc .top-line {
+    font-size: 10pt;
+  }
+  .job h4 {
+    margin-top: 6pt;
+    font-size: 10pt;
+  }
+  .job h4 span {
+    font-size: 9.5pt;
+  }
+  .resume .dots,
+  .doc .job h4 + .dots {
+    gap: 2pt;
+    margin-top: 3pt;
+  }
+  .dots li {
+    padding-left: 10pt;
+  }
+  .dots li::before {
+    content: '•';
+    background: none;
+    width: auto;
+    height: auto;
+    top: 0;
+    left: 1pt;
+  }
+  .doc .scope {
+    gap: 2pt 12pt;
+    margin-top: 5pt;
+    font-size: 9.5pt;
+    grid-template-columns: 72pt minmax(0, 1fr);
+  }
+  .doc .scope dd {
+    margin: 0;
+  }
+  .tools {
+    margin-top: 6pt;
+    font-size: 9.5pt;
+  }
+  .doc .job h4 span {
+    display: inline;
+    margin-left: 12px;
+  }
+  .resume .dots li {
+    break-inside: avoid;
+  }
+  a {
+    text-decoration: none;
+  }
+}

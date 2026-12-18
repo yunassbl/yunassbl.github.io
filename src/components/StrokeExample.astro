@@ -1,0 +1,31 @@
+---
+import { caseLabels } from '../data/cases';
+
+interface Props {
+  large?: boolean;
+}
+
+const { large = false } = Astro.props;
+---
+
+<figure>
+  <div class:list={['trio', { wide: large }]}>
+    {caseLabels.stroke.map((label, index) => (
+      <div>
+        <svg viewBox="0 0 100 120" aria-hidden="true">
+          <path d="M18 12V106M82 12V106" />
+          {index === 1 ? (
+            <>
+              <path d="M36 58H82" />
+              <path class="dot" d="M50 106h.1" />
+            </>
+          ) : (
+            <path d="M18 58H82M18 106H82" />
+          )}
+        </svg>
+        {label}
+      </div>
+    ))}
+  </div>
+  <figcaption class="illustration-note dim small">{caseLabels.example}</figcaption>
+</figure>

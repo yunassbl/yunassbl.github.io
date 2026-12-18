@@ -1,0 +1,49 @@
+---
+import { featuredApp as app, projects } from '../data/projects';
+import { ui } from '../data/site';
+---
+
+<div class="app">
+  <div>
+    <h3>
+      {app.title} <span class="tag">{ui.upcoming}</span>
+    </h3>
+    <p>{app.body}</p>
+  </div>
+  <div>
+    <b class="big">{app.count}</b>
+    <p>{app.result}</p>
+  </div>
+</div>
+<ul class="rows">
+  {projects.map((p) => (
+    <li>
+      <h3>
+        {p.title}
+        {!p.demo && (
+          <>
+            {' '}
+            <span class="tag">{ui.upcoming}</span>
+          </>
+        )}
+      </h3>
+      <p>
+        {p.body}
+        {p.demo && (
+          <>
+            {' '}
+            <a href={p.demo}>
+              {ui.demo}
+              <span class="vh"> {p.title}</span>
+            </a>
+            ,{' '}
+            <a href={p.repo}>
+              {ui.code}
+              <span class="vh"> {p.title}</span>
+            </a>
+          </>
+        )}
+      </p>
+    </li>
+  ))}
+</ul>

@@ -1,0 +1,37 @@
+{
+  "name": "jeongyeon-qa-portfolio",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "check": "astro check",
+    "test": "playwright test",
+    "test:links": "node scripts/check-links.mjs",
+    "test:lighthouse": "lhci autorun",
+    "report": "node scripts/publish-result.mjs",
+    "test:report": "playwright test --config playwright.report.config.ts"
+  },
+  "dependencies": {
+    "astro": "^7.5.2"
+  },
+  "devDependencies": {
+    "@astrojs/check": "^0.9.12",
+    "@axe-core/playwright": "^4.14.1",
+    "@lhci/cli": "^0.17.0",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^22.20.8",
+    "cheerio": "^1.2.0",
+    "pdf-lib": "^1.17.1",
+    "typescript": "^5.9.3"
+  },
+  "engines": {
+    "node": ">=22.23.4"
+  },
+  "overrides": {
+    "css-what": "8.1.0",
+    "esbuild": "0.28.2"
+  }
+}

@@ -1,0 +1,20 @@
+---
+import { career } from '../data/career';
+import JobDetails from './JobDetails.astro';
+---
+
+<div class="pick">
+  {career.map((job, i) => (
+    <>
+      <h3>
+        <button type="button" disabled aria-expanded="true" aria-controls={'career-' + (i + 1)}>
+          <b>{job.name}</b>
+          <small>{job.period}</small>
+        </button>
+      </h3>
+      <div class="card" id={'career-' + (i + 1)}>
+        <JobDetails job={job} />
+      </div>
+    </>
+  ))}
+</div>

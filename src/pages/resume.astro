@@ -1,0 +1,71 @@
+---
+import Layout from '../layouts/Layout.astro';
+import JobDetails from '../components/JobDetails.astro';
+import { career } from '../data/career';
+import { cases } from '../data/cases';
+import { profile, ui } from '../data/site';
+import { resume } from '../data/resume';
+import '../styles/resume.css';
+---
+
+<Layout title={resume.title} description={resume.summary} resume>
+  <main id="main">
+    <article class="case doc">
+      <h1>{resume.title}</h1>
+      <p class="who">
+        {profile.role}
+        <br />
+        <a href={'mailto:' + profile.email}>{profile.email}</a>
+        <span class="url">{Astro.site?.host}</span>
+      </p>
+      <button class="btn print" type="button" hidden>
+        {resume.print}
+      </button>
+      <p class="sum">{resume.summary}</p>
+      <h2>{resume.highlights}</h2>
+      <ul class="dots">
+        {resume.achievements.map((item) => (
+          <li>{item}</li>
+        ))}
+      </ul>
+      <h2>{resume.career}</h2>
+      {career.map((job) => (
+        <section class="job">
+          <h3>
+            {job.name}
+            <span>{job.period}</span>
+          </h3>
+          <JobDetails job={job} />
+        </section>
+      ))}
+      <h2>{ui.cases}</h2>
+      <ul class="dots">
+        {cases.map((item) => (
+          <li>
+            <a href={item.href}>{item.title}</a>
+          </li>
+        ))}
+      </ul>
+      <h2>{ui.tools}</h2>
+      <dl class="scope">
+        {resume.tools.map(([title, value]) => (
+          <>
+            <dt>{title}</dt>
+            <dd>{value}</dd>
+          </>
+        ))}
+      </dl>
+      <h2>{resume.projects}</h2>
+      <ul class="dots">
+        {resume.projectLines.map((line) => (
+          <li>{line}</li>
+        ))}
+      </ul>
+    </article>
+  </main>
+  <script>
+    const print = document.querySelector<HTMLButtonElement>('.doc .print')!;
+    print.addEventListener('click', () => window.print());
+    print.hidden = false;
+  </script>
+</Layout>

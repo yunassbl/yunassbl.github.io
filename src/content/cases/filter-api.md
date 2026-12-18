@@ -1,0 +1,115 @@
+---
+title: 화면과 API를 함께 대조한 검색 필터 검증
+description: 필터가 화면에 보이는 것만으로는 제대로 동작한다고 볼 수 없었습니다. 결과를 아는 데이터를 만들어 비교하고, 실제 요청과 서버 값까지 대조했습니다.
+summary: 병원 직원이 쓰는 조회 화면 14개에서, 검색 조건을 걸었을 때 정확한 데이터가 나오는지 확인했습니다.
+tag: Playwright, 실행 기록(trace) 분석, API 재조회
+role: 시나리오 설계, 테스트 데이터 준비, 결과 대조와 판정. 테스트 코드는 Codex와 작성
+environment: 병원용 CRM 웹
+story:
+  - - 준비한 데이터
+    - 결과를 미리 알 수 있도록 고정 데이터를 만들어 기준으로 썼습니다. 데이터를 등록하는 과정도 자동화했습니다.
+  - - 대조한 것
+    - 조건마다 검색 결과를 고정 데이터와 비교했습니다. 화면에서 끝내지 않고 실제 요청에 담긴 조건과 서버에 저장된 값까지 맞춰봤습니다.
+  - - 찾은 것
+    - 화면에서는 선택돼 있지만 실제 요청에서는 빠진 조건을 찾았습니다. 화면만 봤다면 놓쳤을 문제입니다.
+situation: 병원 직원은 부서, 담당 의사, 시술 같은 조건으로 환자 기록을 찾고, 자주 쓰는 조건은 필터로 저장해 둡니다. 조건 하나가 잘못 적용되면 있어야 할 기록이 빠지거나 다른 기록이 섞입니다. 이런 조회 화면이 14개였습니다.
+---
+
+## 기준이 되는 데이터
+
+검색 결과가 맞는지 판단하려면 정답을 미리 알아야 합니다. 실제 데이터와 섞이지 않는 고정 데이터를 만들어 기준으로 썼고, 등록 과정도 자동화했습니다. 화면의 조건이 요청에 어떻게 담기는지는 프론트엔드와 백엔드 코드를 보며 확인했습니다.
+
+## 조건별 비교
+
+화면마다 조건을 하나씩 바꿔가며 같은 순서로 확인했습니다.
+
+<ol class="steps">
+  <li>조건을 골라 필터로 저장</li>
+  <li>저장한 필터가 실제로 적용됐는지 확인</li>
+  <li>검색해서 고정 데이터가 나오는지 비교</li>
+  <li>다음 테스트에 영향이 없도록 필터 삭제</li>
+</ol>
+
+<pre tabindex="0"><code>async runFilterCase(filterName, expectedName, setFilter) {
+  await this.deleteFilterIfVisible(filterName);
+  try {
+    await setFilter();
+    await this.saveFilter(filterName);
+    await this.assertFilterActive(filterName);  <span class="c">// 저장한 필터가 적용됐는지</span>
+    await this.clickSearch();
+    await this.expectRowByName(expectedName);   <span class="c">// 고정 데이터가 나오는지</span>
+  } finally {
+    await this.deleteFilterIfVisible(filterName);  <span class="c">// 실패해도 필터 정리</span>
+  }
+}</code></pre>
+<p class="dim small">이 페이지의 코드는 실제 테스트 코드에서 필요한 부분만 옮기고 이름을 정리한 것입니다.</p>
+
+저장한 필터는 같은 계정의 다른 테스트에도 보입니다. 중간에 실패해도 다음 테스트에 영향을 주지 않도록 삭제를 `finally`에 넣었습니다.
+
+필터 버튼이 보인다고 조건이 적용된 것은 아닙니다. 그래서 보이는지와 적용됐는지를 따로 확인했습니다.
+
+<pre tabindex="0"><code>const chip = this.page.getByRole('button', { name: filterName, exact: true });
+
+await expect(chip).toBeVisible();  <span class="c">// 화면에 보이는지</span>
+await expect
+  .poll(() => chip.evaluate((el) => el.classList.contains('active')))
+  .toBe(true);                     <span class="c">// 실제로 적용됐는지</span></code></pre>
+
+값을 비교하는 방식은 화면에 따라 두 가지를 썼습니다. 조회 화면은 고정 데이터로 확인했습니다.
+
+<ul class="pairs">
+  <li class="h"><span>비교 방식</span><span>확인한 내용</span></li>
+  <li><span>조회 화면: 고정 데이터로 비교</span><span>정해 둔 값을 검색해서 선택하고, 미리 만든 데이터가 결과에 나오는지 확인</span></li>
+  <li><span>예약, 접수 등 등록 화면: 선택한 값으로 비교</span><span>콤보박스에서 임의의 항목을 고르고 그 값을 저장해 둔 뒤, 등록된 목록에 같은 값이 나오는지 확인</span></li>
+</ul>
+
+<pre tabindex="0"><code><span class="c">// 고른 값을 저장해 두고</span>
+this.selectedDoctor = await option.innerText();
+await option.click();
+
+<span class="c">// 등록한 뒤 목록에 같은 값이 있는지 확인</span>
+await this.verifyVisibleByName('cell', this.selectedDoctor);</code></pre>
+
+대규모 배포를 앞두고 이 테스트 445개를 하루에 돌렸습니다. 실패한 테스트의 원인을 정리한 뒤 최종적으로 모두 통과했습니다.
+
+## 없어진 값으로 저장한 필터
+
+필터를 저장한 뒤에 그 부서가 없어지거나 직원이 퇴사할 수도 있습니다. 이 경우를 확인하려고 설정값 13종과 직원 1명을 따로 만들고, 예약부터 수납까지 화면 9개에 데이터를 등록했습니다. 조회 화면 14개에서 필터를 저장한 다음 그 값을 미사용으로 바꾸고, 완전히 삭제한 경우도 한 번 더 확인했습니다.
+
+화면에 보이는 값과 실제로 보낸 값이 다를 수 있어서, 테스트 실행 기록을 열어 세 곳을 서로 맞춰봤습니다.
+
+<ul class="pairs">
+  <li class="h"><span>확인한 곳</span><span>확인한 결과</span></li>
+  <li><span>화면의 필터</span><span>없어진 값은 비워지고, 검색 결과는 그대로 나옴</span></li>
+  <li><span>조회 요청</span><span>없어진 값의 조건이 요청에서 빠짐</span></li>
+  <li><span>서버에 저장된 필터</span><span>처음 저장한 값이 그대로 남아 있음</span></li>
+</ul>
+
+화면 쪽은 테스트 코드로 확인했습니다. 없어진 값의 칸은 비어 있어야 하고, 검색 결과에는 같은 고객이 그대로 나와야 합니다.
+
+<pre tabindex="0"><code>await customers.clickFilterChip(FILTER_NAME);
+
+await expect(customers.gradeCombo).toHaveValue('');   <span class="c">// 없어진 값은 비워짐</span>
+await expect(customers.doctorCombo).toHaveValue('');
+
+await customers.clickSearch();
+await expect(nameCell).toHaveText(CUSTOMER_NAME);     <span class="c">// 결과는 그대로</span></code></pre>
+
+저장된 데이터가 망가진 것이 아니라, 화면이 없어진 값을 걸러내는 동작이라는 것을 확인했습니다.
+
+## 찾은 것
+
+<ul class="rows">
+  <li>
+    <h3>요청에서 빠진 검색 조건</h3>
+    <p>한 화면에서 담당자 조건이 화면에도 보이고 필터에도 저장됐지만, 실제 조회 요청에는 빠져 있었습니다. 테스트 코드가 아닌 앱의 문제로 보고 기록했습니다.</p>
+  </li>
+  <li>
+    <h3>한쪽으로만 따라오는 설정</h3>
+    <p>부서를 미사용으로 바꾸면 세부 부서도 함께 바뀌지만, 다시 사용으로 바꿀 때는 따라오지 않았습니다.</p>
+  </li>
+</ul>
+
+## API로 따로 확인한 것
+
+화면에서 만들 수 없는 잘못된 조회 요청은 API로 직접 보냈습니다. API 17개를 테스트 111개로 확인했고, 수정 전에 실패하던 20개가 수정 후 모두 통과했습니다.

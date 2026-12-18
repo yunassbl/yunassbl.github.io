@@ -1,0 +1,29 @@
+---
+import { profile, ui } from '../data/site';
+---
+
+<p class="say">
+  {profile.contact[0]}
+  <br />
+  {profile.contact[1]}
+</p>
+<a class="mail" href={'mailto:' + profile.email}>
+  {profile.email}
+</a>
+<p class="links">
+  <a class="more" href={profile.github}>
+    {ui.github}
+  </a>
+  <a class="more" href="/resume/">
+    {ui.resume}
+  </a>
+</p>
+<footer class="run">
+  <span>{ui.recent}</span>
+  <span data-pending>{ui.pending}</span>
+  <template id="result">
+    <b>{ui.passed}</b>
+    <time></time>
+    <a>{ui.report}</a>
+  </template>
+</footer>

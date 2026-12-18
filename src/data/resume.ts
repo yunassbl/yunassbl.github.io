@@ -1,0 +1,36 @@
+import { profile, ui } from './site';
+import { featuredApp, projects } from './projects';
+
+const preparing = projects.filter((project) => !project.demo);
+
+export const resume = {
+  title: `${profile.name} ${ui.resume}`,
+  summary: profile.intro.join(' '),
+  print: '인쇄하거나 PDF로 저장',
+  highlights: '주요 성과',
+  career: '경력',
+  projects: '개인 프로젝트',
+  achievements: [
+    '서버별로 나뉘어 있던 자동화 테스트를 하나의 구조로 통합. 시나리오 파일이 49개에서 156개로 늘어나는 동안 서버별 사본 없이 운영',
+    '조회 화면 14개의 검색 필터를 고정 데이터와 비교. 대규모 배포 전 하루에 445개를 실행해 최종 모두 통과',
+    '매출 통계를 수납 내역으로 다시 계산해 비교. 통계 테스트 58개가 스테이징과 운영 서버에서 최종 모두 통과',
+    '잘못된 조회 요청을 막는 API 17개를 테스트 111개로 검증',
+    '태블릿 앱의 필기와 카메라 문제를 직접 수정해 배포에 반영',
+    'k6로 WebSocket 동시 연결을 3,000개까지 늘려 부하 테스트',
+  ],
+  tools: [
+    ['웹 자동화', 'Playwright, Selenium IDE, ATAM'],
+    ['앱 자동화', 'Appium, WebdriverIO'],
+    ['부하 테스트', 'k6'],
+    ['분석', 'Sentry, Chrome DevTools, Grafana'],
+    ['협업', 'Jira, Slack, Redmine, Orchestra'],
+    ['AI', 'Claude, Codex, MCP'],
+  ],
+  projectLines: [
+    `${featuredApp.title}: ${featuredApp.resume}. Flutter 자동 테스트 ${featuredApp.count} (${ui.upcoming})`,
+    ...projects
+      .filter((project) => project.demo)
+      .map((project) => `${project.title}: ${project.resume}`),
+    `${preparing.map((p) => p.title).join(', ')}: ${preparing.map((p) => p.resume).join(', ')} (${ui.upcoming})`,
+  ],
+};

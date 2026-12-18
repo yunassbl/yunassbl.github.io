@@ -1,0 +1,72 @@
+---
+import StrokeExample from '../../components/StrokeExample.astro';
+import { cases, caseLabels } from '../../data/cases';
+import Layout from '../../layouts/Layout.astro';
+
+export function getStaticPaths() {
+  return cases.map(({ slug }, index) => ({ params: { slug }, props: { index } }));
+}
+
+interface Props {
+  index: number;
+}
+
+const { index } = Astro.props;
+const { slug, title, description, role, environment, tag, situationTitle, situation, Content } =
+  cases[index];
+const next = cases[(index + 1) % cases.length];
+---
+
+<Layout title={title} description={description} currentCase={slug}>
+  <main id="main">
+    <article class="case">
+      <h1>{title}</h1>
+      <p class="lead">{description}</p>
+      <dl class="facts">
+        <div>
+          <dt>{caseLabels.role}</dt>
+          <dd>{role}</dd>
+        </div>
+        <div>
+          <dt>{caseLabels.environment}</dt>
+          <dd>{environment}</dd>
+        </div>
+        <div>
+          <dt>{caseLabels.tag}</dt>
+          <dd>{tag}</dd>
+        </div>
+      </dl>
+      <h2>{situationTitle ?? caseLabels.situation}</h2>
+      <p>{situation}</p>
+      {slug === 'pen-stroke' && <StrokeExample large />}
+      <Content />
+      <p class="next">
+        {caseLabels.next}
+        <br />
+        <a class="more" href={next.href}>
+          {next.title}
+        </a>
+      </p>
+    </article>
+  </main>
+</Layout>
+
+<script>
+  // WebKit의 이전 스크롤 애니메이션이 다음 코드 칸의 방향키 입력을 가로채지 않게 한다.
+  document.querySelectorAll<HTMLPreElement>('.case pre[tabindex="0"]').forEach((block) => {
+    block.addEventListener('keydown', (event) => {
+      if (
+        event.altKey ||
+        event.ctrlKey ||
+        event.metaKey ||
+        event.shiftKey ||
+        event.defaultPrevented
+      )
+        return;
+      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
+      if (block.scrollWidth <= block.clientWidth) return;
+      event.preventDefault();
+      block.scrollBy({ left: event.key === 'ArrowRight' ? 40 : -40, behavior: 'instant' });
+    });
+  });
+</script>
