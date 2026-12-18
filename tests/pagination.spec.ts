@@ -45,14 +45,14 @@ for (const viewport of [
   });
 }
 
-test('the tail of a trackpad swipe cannot turn another page', async ({ page }) => {
+test('spaced wheel notches move forward and back with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const home = new HomePage(page);
   await home.start();
-  await home.trackpadSwipe();
-  await home.expectScreen(1);
   await home.singleWheel(100);
-  await home.expectScreen(2);
+  await home.expectScreen(1);
+  await home.singleWheel(-100);
+  await home.expectScreen(0);
 });
 
 test('short desktops use continuous scrolling', async ({ page }) => {

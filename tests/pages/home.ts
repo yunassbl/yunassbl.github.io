@@ -93,15 +93,6 @@ export class HomePage extends PortfolioPage {
     await this.page.mouse.wheel(0, delta);
   }
 
-  async trackpadSwipe() {
-    // Real input over a sustained deceleration, extending beyond a short debounce.
-    for (const delta of [32, 30, 28, 24, 20, 18, 16, 14, 12, 10, 9, 8, 7, 6, 5, 4, 3, 2, 1]) {
-      await this.page.mouse.wheel(0, delta);
-      // Simulate a delayed event mid-swipe as well as the normal short intervals.
-      await this.page.waitForTimeout(delta === 12 ? 200 : 45);
-    }
-  }
-
   company(index: number) {
     return this.career.getByRole('button', { name: new RegExp(companies[index].name) });
   }

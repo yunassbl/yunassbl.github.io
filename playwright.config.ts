@@ -4,6 +4,7 @@ const baseURL = 'http://127.0.0.1:4322';
 
 export default defineConfig({
   testDir: './tests',
+  testMatch: '**/*.spec.ts',
   timeout: 60_000,
   workers: 3,
   forbidOnly: true,
@@ -14,6 +15,7 @@ export default defineConfig({
   ],
   use: { baseURL, viewport: { width: 1440, height: 900 }, trace: 'retain-on-failure' },
   projects: [
+    { name: 'unit', testMatch: '**/*.unit.ts' },
     { name: 'chromium', use: { browserName: 'chromium' } },
     { name: 'webkit', testIgnore: '**/resume-print.spec.ts', use: { browserName: 'webkit' } },
   ],

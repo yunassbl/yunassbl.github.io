@@ -26,5 +26,6 @@ test('the footer opens a readable report with the same date and pass count', asy
   expect(lines.slice(0, header.length)).toEqual(header);
   const results = lines.slice(header.length);
   expect(results).toHaveLength(count);
-  for (const line of results) expect(line).toMatch(/^✓ (chromium|webkit) \/ .+/);
+  const projects = new Set(results.map((line) => /^✓ (\w+) \/ .+/.exec(line)?.[1]));
+  expect(projects).toEqual(new Set(['unit', 'chromium', 'webkit']));
 });

@@ -1,4 +1,5 @@
 import { numberLabel } from '../data/site';
+import { initialWheelState, readWheel } from './wheel';
 
 const root = document.documentElement;
 const screens = Array.from(document.querySelectorAll<HTMLElement>('.s[data-k]'));
@@ -141,10 +142,7 @@ function move(direction: number, time = performance.now()) {
   target.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth' });
 }
 
-let lastWheel = -Infinity;
-let lastDelta = 0;
-let average = 0;
-let rising = 0;
+let wheelState = initialWheelState;
 
 window.addEventListener(
   'wheel',
@@ -161,26 +159,9 @@ window.addEventListener(
       return;
     event.preventDefault();
 
-    const gap = time - lastWheel;
-    const since = time - lastMove;
-    const reversed = delta * lastDelta < 0;
-    const previousSize = Math.abs(lastDelta);
-    const decelerating = !reversed && size < previousSize;
-    // A busy browser can delay the second event of a swipe that starts with a small delta.
-    const accelerating = previousSize < 40 && size > previousSize && since < 450;
-    const separate = gap >= (decelerating || accelerating ? 450 : 160);
-
-    // An isolated spike can be momentum. Sustained acceleration indicates a new swipe.
-    const resetAverage = gap >= 160 || reversed;
-    rising = !resetAverage && size > average * 1.25 ? rising + 1 : 0;
-    average = resetAverage ? size : average * 0.7 + size * 0.3;
-    lastWheel = time;
-    lastDelta = delta;
-
-    const swipedAgain = rising >= 3 && since > 500;
-    // A wheel produces spaced, large notches even without a pause between gestures.
-    const rolling = gap >= 40 && size >= 40 && !decelerating && since > 850;
-    if (separate || reversed || swipedAgain || rolling) move(Math.sign(delta), time);
+    const { state, direction } = readWheel(wheelState, delta, time, lastMove);
+    wheelState = state;
+    if (direction) move(direction, time);
   },
   { passive: false },
 );
