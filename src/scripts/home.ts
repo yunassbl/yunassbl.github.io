@@ -1,5 +1,7 @@
 import { numberLabel } from '../data/site';
-import { initialWheelState, readWheel } from './wheel';
+import { setupDeck } from './deck';
+import { setupCaseDialog } from './case-dialog';
+import { initialSwipe, readSwipe } from './wheel';
 
 const root = document.documentElement;
 const screens = Array.from(document.querySelectorAll<HTMLElement>('.s[data-k]'));
@@ -56,6 +58,9 @@ const reveal = new IntersectionObserver(
 screens.forEach((screen) => reveal.observe(screen));
 root.classList.add('js');
 
+const deck = setupDeck(document.getElementById('cases')!, reduced);
+const sheet = setupCaseDialog(deck, desktop);
+const deckIndex = screens.indexOf(deck.screen);
 let current = screens[0];
 let active = -1;
 let width = innerWidth;
@@ -91,6 +96,7 @@ function updateNavigation() {
 function updateLayout() {
   // WebKit에서는 resize가 matchMedia의 change보다 먼저 온다.
   const wide = innerWidth >= desktopWidth;
+  deck.layout(wide);
   const fits =
     wide &&
     innerHeight >= 700 &&
@@ -114,19 +120,31 @@ screens.forEach((screen) => layout.observe(screen));
 const screenAtHash = () => screens.find((screen) => '#' + screen.id === location.hash);
 const initialTarget = screenAtHash();
 const navigation = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;
-if (initialTarget && navigation?.type !== 'back_forward') {
-  initialTarget.classList.add('seen');
-  document.fonts.ready.then(() => {
-    if (screenAtHash() === initialTarget) initialTarget.scrollIntoView({ behavior: 'instant' });
-  });
-}
+initialTarget?.classList.add('seen');
+document.fonts.ready.then(() => {
+  updateLayout();
+  if (initialTarget && navigation?.type !== 'back_forward' && screenAtHash() === initialTarget) {
+    initialTarget.scrollIntoView({ behavior: 'instant' });
+  }
+  root.classList.add('links-ready');
+});
 
 // 브라우저 뒤로 가기에서 스냅 지점이 이전 화면에 머무는 경우를 보정한다.
-window.addEventListener('hashchange', () => {
+window.addEventListener('hashchange', (event) => {
+  // Dialog history entries change the pathname. Only section links should scroll.
+  if (new URL(event.oldURL).pathname !== new URL(event.newURL).pathname || sheet.open) return;
   lastMove = -Infinity;
   if (!root.classList.contains('paged')) return;
   const target = location.hash ? screenAtHash() : screens[0];
+  if (target === deck.screen) deck.show(0, false);
   target?.scrollIntoView();
+});
+
+document.querySelectorAll('a[href="#cases"]').forEach((link) => {
+  link.addEventListener('click', () => {
+    lastMove = -Infinity;
+    deck.show(0, false);
+  });
 });
 
 // Smooth scrolling can still be between screens when the next gesture arrives.
@@ -134,33 +152,46 @@ let lastMove = -Infinity;
 let goal = 0;
 function move(direction: number, time = performance.now()) {
   const index = time - lastMove < 700 ? goal : Math.round(scrollY / root.clientHeight);
+  if (index === deckIndex && deck.step(direction)) {
+    goal = deckIndex;
+    lastMove = time;
+    return;
+  }
   const target = screens[index + direction];
   if (!target) return;
 
+  if (target === deck.screen) deck.show(direction > 0 ? 0 : deck.last, false);
   goal = index + direction;
   lastMove = time;
   target.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth' });
 }
 
-let wheelState = initialWheelState;
+let swipe = initialSwipe;
+let swipeOnStage = false;
 
 window.addEventListener(
   'wheel',
   (event) => {
-    const { deltaX, deltaY: delta, timeStamp: time } = event;
-    const size = Math.abs(delta);
-    if (
-      !root.classList.contains('paged') ||
-      event.ctrlKey ||
-      event.shiftKey ||
-      !delta ||
-      Math.abs(deltaX) > size
-    )
+    if (sheet.open || event.ctrlKey || event.shiftKey) return;
+    const { deltaX, deltaY, timeStamp: time } = event;
+    const before = swipe;
+    const { state, axis, direction } = readSwipe(swipe, deltaX, deltaY, time, lastMove);
+    swipe = state;
+    const onStage =
+      desktop.matches && event.target instanceof Node && deck.stage.contains(event.target);
+    if (axis === 'x') {
+      if (before.axis !== 'x' || time - before.lastEvent >= 450) swipeOnStage = onStage;
+      if (!swipeOnStage) return;
+      event.preventDefault();
+      if (direction && deck.step(direction)) {
+        lastMove = time;
+        goal = deckIndex;
+      }
       return;
+    }
+    if (!root.classList.contains('paged')) return;
+    if (!axis && !onStage && Math.abs(deltaX) > Math.abs(deltaY)) return;
     event.preventDefault();
-
-    const { state, direction } = readWheel(wheelState, delta, time, lastMove);
-    wheelState = state;
     if (direction) move(direction, time);
   },
   { passive: false },
@@ -168,7 +199,7 @@ window.addEventListener(
 
 window.addEventListener('keydown', (event) => {
   if (
-    !root.classList.contains('paged') ||
+    sheet.open ||
     event.defaultPrevented ||
     event.ctrlKey ||
     event.metaKey ||
@@ -176,9 +207,17 @@ window.addEventListener('keydown', (event) => {
     event.altKey
   )
     return;
-  if (event.key !== 'PageDown' && event.key !== 'PageUp') return;
-  event.preventDefault();
-  move(event.key === 'PageDown' ? 1 : -1);
+  if (root.classList.contains('paged') && (event.key === 'PageDown' || event.key === 'PageUp')) {
+    event.preventDefault();
+    move(event.key === 'PageDown' ? 1 : -1);
+  } else if (
+    desktop.matches &&
+    current === deck.screen &&
+    (event.key === 'ArrowRight' || event.key === 'ArrowLeft')
+  ) {
+    event.preventDefault();
+    deck.step(event.key === 'ArrowRight' ? 1 : -1);
+  }
 });
 
 document.addEventListener('focusin', (event) => {

@@ -48,8 +48,7 @@ test('all internal links and fragments resolve, including cross-page links', asy
 
 test('the next link visits all five stories and returns to the first', async ({ page }) => {
   const portfolio = new PortfolioPage(page);
-  await portfolio.open('/');
-  await portfolio.main.locator(`a[href="${stories[0].path}"]`).click();
+  await portfolio.open(stories[0].path);
   for (const story of stories) {
     await portfolio.verifyStory(story);
     await portfolio.followNext();
@@ -100,7 +99,10 @@ test('home has the right destinations for every story and contact action', async
   await expect(intro.nth(0)).toHaveAttribute('href', '#cases');
   await expect(intro.nth(1)).toHaveAttribute('href', '/resume/');
   for (const { path, heading } of stories) {
-    const link = portfolio.main.getByRole('link', { name: new RegExp(heading) });
+    const link = portfolio.main.getByRole('link', {
+      name: new RegExp(heading),
+      includeHidden: true,
+    });
     await expect(link).toHaveAttribute('href', path);
   }
   await expect(portfolio.main.locator('#projects').getByRole('heading', { level: 3 })).toHaveText([

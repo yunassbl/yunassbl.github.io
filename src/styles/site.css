@@ -129,9 +129,6 @@ a:hover {
   font-size: 15px;
   margin-bottom: 6px;
 }
-.no span {
-  margin-left: 12px;
-}
 .sub {
   margin-top: 8px;
   color: var(--dim);
@@ -354,26 +351,7 @@ h1 {
   color: var(--dim);
 }
 
-/* 02 대표 사례 */
-.split {
-  display: grid;
-  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
-  gap: 56px;
-  align-items: center;
-}
-.split h2 {
-  font-size: 36px;
-  line-height: 1.3;
-  letter-spacing: -0.02em;
-  margin-top: 8px;
-  text-wrap: balance;
-}
-.split .lead {
-  margin: 18px 0 10px;
-}
-.split .more {
-  margin-top: 12px;
-}
+/* 사례 도식과 코드 */
 .fig {
   background: var(--panel);
   border-radius: 14px;
@@ -716,9 +694,6 @@ pre .a {
   display: block;
   color: var(--accent);
 }
-.card .more {
-  margin-top: 8px;
-}
 .scope {
   display: grid;
   grid-template-columns: 92px minmax(0, 1fr);
@@ -732,30 +707,6 @@ pre .a {
 }
 .scope dd {
   color: var(--dim);
-}
-.others {
-  margin-top: 26px;
-}
-.others > li {
-  padding: 20px 0;
-}
-.story dt {
-  color: var(--accent);
-  font-weight: 700;
-  font-size: 15px;
-}
-.story dd {
-  margin: 3px 0 18px;
-}
-.story dd:last-child {
-  margin-bottom: 0;
-}
-.story figure {
-  margin-bottom: 18px;
-}
-.story .trio svg {
-  height: 92px;
-  margin-bottom: 4px;
 }
 @media (min-width: 1000px) {
   .js .pick {
@@ -999,7 +950,6 @@ pre .a {
     min-height: calc(100svh - 54px);
   }
   .hero .in,
-  .split,
   .app {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
@@ -1018,9 +968,6 @@ pre .a {
   .say {
     font-size: 25px;
     margin-top: 32px;
-  }
-  .split h2 {
-    font-size: 27px;
   }
   .case h1 {
     font-size: 30px;

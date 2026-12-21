@@ -1,17 +1,12 @@
-import { AxeBuilder } from '@axe-core/playwright';
 import { expect, test } from '@playwright/test';
 import { companies, HomePage, screens } from './pages/home';
-import { PortfolioPage, routes, stories } from './pages/portfolio';
+import { expectAccessible, PortfolioPage, routes, stories } from './pages/portfolio';
 
 for (const path of routes) {
   test(`${path} has no serious or critical axe violations`, async ({ page }) => {
     await page.emulateMedia({ reducedMotion: 'reduce' });
     await new PortfolioPage(page).open(path);
-    const { violations } = await new AxeBuilder({ page }).analyze();
-    const failures = violations
-      .filter(({ impact }) => impact === 'critical' || impact === 'serious')
-      .map(({ id, nodes }) => ({ id, targets: nodes.map((node) => node.target) }));
-    expect(failures).toEqual([]);
+    await expectAccessible(page);
   });
 }
 
@@ -42,13 +37,16 @@ test('the skip link and main call to action work with keyboard alone', async ({ 
   await expect(storiesLink).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Enter');
   await home.expectScreen(1);
+  await home.expectCard(0);
 });
 
 test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   for (const width of [375, 1440]) {
-    test(`all home sections and company details remain readable at ${width}px`, async ({ page }) => {
+    test(`all home sections and company details remain readable at ${width}px`, async ({
+      page,
+    }) => {
       await page.setViewportSize({ width, height: 900 });
       const home = new HomePage(page);
       await home.start();
@@ -59,7 +57,10 @@ test.describe('without JavaScript', () => {
       for (const { work } of companies) {
         await expect(home.career.getByText(work, { exact: false })).toBeVisible();
       }
+      await home.expectStackedCards();
       await home.verifyLayout();
+      await home.cards.nth(1).getByRole('link').click();
+      await home.verifyStory(stories[1]);
     });
   }
 

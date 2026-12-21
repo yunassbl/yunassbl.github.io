@@ -1,0 +1,441 @@
+/* 첫 해시 이동과 글꼴 로드 뒤의 위치 조정이 겹치지 않도록 한다. */
+html:not(.links-ready):has(body.home) {
+  scroll-behavior: auto;
+}
+
+/* 대표 사례 탭과 화살표 */
+.cases .in {
+  max-width: 1180px;
+}
+.deck-head {
+  display: flex;
+  align-items: center;
+  gap: 18px 28px;
+  flex-wrap: wrap;
+  margin-bottom: 18px;
+}
+.deck-head h2 {
+  font-size: 22px;
+  line-height: 1.3;
+  white-space: nowrap;
+}
+.deck-head h2 span {
+  color: var(--accent);
+  font-size: 15px;
+  margin-right: 12px;
+  vertical-align: 2px;
+}
+.tabbar,
+.arrows {
+  display: none;
+}
+.deck .tabbar {
+  position: relative;
+  display: flex;
+  flex: 1;
+  gap: 2px;
+  border-bottom: 1px solid var(--line);
+}
+.tabbar button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 9px 14px 11px;
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--dim);
+  white-space: nowrap;
+}
+.tabbar button:hover {
+  color: var(--ink);
+}
+.tabbar button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: -3px;
+  border-radius: 8px;
+}
+.tabbar [aria-selected='true'] {
+  color: var(--ink);
+}
+.tabbar i {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  width: 0;
+  background: var(--accent);
+  transform-origin: left;
+}
+.deck .arrows {
+  display: flex;
+  gap: 8px;
+}
+.arrows button {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 1px solid #4a4a4a;
+  border-radius: 50%;
+  font-size: 18px;
+}
+.arrows button:hover {
+  border-color: var(--ink);
+}
+.arrows button:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.arrows [aria-disabled='true'] {
+  opacity: 0.35;
+  cursor: default;
+}
+
+/* 카드 */
+.slide {
+  background: var(--panel);
+  border-radius: 18px;
+  padding: 40px 44px;
+  display: grid;
+  grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  gap: 26px 52px;
+  align-content: center;
+}
+.slide + .slide {
+  margin-top: 18px;
+}
+.kick {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 14.5px;
+}
+.slide h3 {
+  font-size: 32px;
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  margin-top: 6px;
+  text-wrap: balance;
+}
+.slide .lead {
+  margin-top: 14px;
+  font-size: 16.5px;
+}
+.own {
+  margin-top: 18px;
+  font-size: 15px;
+  line-height: 1.6;
+}
+.own dt {
+  color: var(--dim);
+  font-size: 14px;
+}
+.own dd {
+  margin-top: 2px;
+}
+.sl-main .small {
+  margin-top: 10px;
+}
+.slide .btn {
+  margin-top: 22px;
+}
+.sl-side {
+  border-left: 1px solid var(--line);
+  padding-left: 40px;
+  align-self: center;
+}
+.story dt {
+  color: var(--accent);
+  font-weight: 700;
+  font-size: 15px;
+}
+.story dd {
+  margin: 3px 0 18px;
+}
+.story dd:last-child {
+  margin-bottom: 0;
+}
+
+.sl-side figure {
+  margin-bottom: 12px;
+}
+.sl-side .illustration-note {
+  margin-top: 0;
+  line-height: 1.5;
+}
+.sl-side figure + .story dd:not(:last-child) {
+  margin-bottom: 12px;
+}
+.sl-side .trio svg {
+  height: 84px;
+  margin-bottom: 4px;
+}
+.nums {
+  grid-column: 1/-1;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.nums b {
+  display: block;
+  font-size: 24px;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+.nums span {
+  display: block;
+  margin-top: 4px;
+  color: var(--dim);
+  font-size: 14.5px;
+  line-height: 1.5;
+}
+.others-slide {
+  grid-template-columns: minmax(0, 1fr);
+  gap: 0;
+}
+/* 핫픽스 판단은 왼쪽, 나머지 두 사례는 오른쪽에 쌓는다. */
+.others-slide .others {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 0 44px;
+  margin-top: 16px;
+}
+.others-slide .others > li,
+.others-slide .others > li:last-child {
+  display: block;
+  padding: 16px 0 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+.others-slide .others > li:first-child {
+  grid-row: span 2;
+}
+.others-slide .others > li:nth-child(3) {
+  margin-top: 16px;
+}
+.others-slide .others h3 {
+  font-size: 17px;
+  margin-bottom: 6px;
+}
+.others-slide .others p + p {
+  margin-top: 8px;
+}
+
+/* 가장 긴 카드 높이를 유지하고 전환 중 가로 스크롤이 생기지 않게 한다. */
+.deck .deck-stage {
+  display: grid;
+  min-height: min(620px, calc(100svh - 190px));
+  background: var(--panel);
+  border-radius: 18px;
+  overflow: clip;
+}
+.deck .slide {
+  grid-area: 1/1;
+  margin: 0;
+  visibility: hidden;
+  background: none;
+}
+.deck .slide.on,
+.deck .slide.leaving {
+  visibility: visible;
+}
+.deck .slide.leaving {
+  pointer-events: none;
+}
+
+/* 자세히 보기 모달 */
+.sheet {
+  padding: 0;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  background: #101010;
+  color: var(--ink);
+  width: min(1040px, calc(100vw - 64px));
+  height: calc(100svh - 48px);
+  max-width: none;
+  max-height: none;
+  margin: auto;
+  overflow: hidden;
+}
+.sheet[open] {
+  display: flex;
+  flex-direction: column;
+}
+.sheet::backdrop {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(3px);
+}
+.sheet-bar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 8px 12px 8px 28px;
+  border-bottom: 1px solid var(--line);
+  font-size: 15px;
+}
+.sheet-bar p {
+  display: flex;
+  gap: 12px;
+  align-items: baseline;
+}
+.sheet-bar b {
+  color: var(--accent);
+}
+.sheet-bar span {
+  color: var(--dim);
+}
+.sheet-bar div {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.sheet-page {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 12px;
+  color: var(--dim);
+}
+.sheet-page:hover {
+  color: var(--ink);
+}
+.sheet-x {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  min-height: 44px;
+  padding: 0 16px;
+  border: 1px solid #4a4a4a;
+  border-radius: 10px;
+  font-weight: 600;
+}
+.sheet-x:hover {
+  border-color: var(--ink);
+}
+.sheet-x:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+.sheet-body {
+  flex: 1;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.sheet-body:focus {
+  outline: none;
+}
+.sheet-body .case {
+  padding: 52px 40px 80px;
+}
+html:has(.sheet[open]) {
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .tabbar i {
+    transition:
+      translate 0.45s cubic-bezier(0.2, 0.8, 0.2, 1),
+      width 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .sheet[open] {
+    animation: sheet-in 0.34s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .sheet[open]::backdrop {
+    animation: sheet-fade 0.3s ease-out;
+  }
+}
+@keyframes sheet-in {
+  from {
+    opacity: 0;
+    transform: translateY(28px) scale(0.985);
+  }
+}
+@keyframes sheet-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@media (1000px <= width < 1100px) {
+  .deck-head {
+    column-gap: 20px;
+  }
+  .tabbar button {
+    padding-inline: 6px;
+  }
+}
+@media (min-width: 1000px) and (max-height: 800px) {
+  .deck-head {
+    margin-bottom: 12px;
+  }
+  .slide {
+    padding: 30px 40px;
+    gap: 20px 48px;
+  }
+  .slide h3 {
+    font-size: 28px;
+  }
+  .slide .lead {
+    margin-top: 10px;
+  }
+  .own {
+    margin-top: 12px;
+  }
+  .slide .btn {
+    margin-top: 16px;
+  }
+  .nums {
+    padding-top: 16px;
+  }
+  .nums b {
+    font-size: 21px;
+  }
+  .others-slide .others > li,
+  .others-slide .others > li:last-child {
+    padding-top: 12px;
+  }
+  .others-slide .others > li:nth-child(3) {
+    margin-top: 12px;
+  }
+  .sl-side figure {
+    margin-bottom: 10px;
+  }
+  .sl-side figure + .story dd:not(:last-child) {
+    margin-bottom: 9px;
+  }
+  .sl-side .trio svg {
+    height: 60px;
+  }
+}
+@media (width < 1000px) {
+  .slide {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 26px 22px;
+  }
+  .sl-side {
+    border-left: 0;
+    padding-left: 0;
+  }
+  .nums {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .others-slide .others {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .others-slide .others > li:first-child {
+    grid-row: auto;
+  }
+  .others-slide .others > li:nth-child(3) {
+    margin-top: 0;
+  }
+  .others-slide .others > li {
+    padding-bottom: 16px;
+  }
+}

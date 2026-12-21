@@ -1,20 +1,8 @@
 import { expect } from '@playwright/test';
 import { PortfolioPage, stories } from './portfolio';
 
-export const sections = ['intro', 'cases', 'career', 'way', 'projects', 'contact'];
-export const screens = [
-  'intro',
-  'cases',
-  'cases',
-  'cases',
-  'cases',
-  'cases',
-  'cases',
-  'career',
-  'way',
-  'projects',
-  'contact',
-];
+export const screens = ['intro', 'cases', 'career', 'way', 'projects', 'contact'];
+export const cardNames = [...stories.map(({ short }) => short), '다른 사례'];
 export const companies = [
   { name: 'GC메디아이', work: 'Playwright 테스트 911개를 서버별 사본 없이' },
   {
@@ -30,6 +18,18 @@ export class HomePage extends PortfolioPage {
   }
   get mobileBar() {
     return this.page.locator('.top');
+  }
+  get cases() {
+    return this.main.locator('#cases');
+  }
+  get stage() {
+    return this.cases.locator('.deck-stage');
+  }
+  get cards() {
+    return this.stage.locator('.slide');
+  }
+  get tabs() {
+    return this.cases.getByRole('tab');
   }
   get career() {
     return this.page.locator('#career');
@@ -50,21 +50,59 @@ export class HomePage extends PortfolioPage {
     await this.navigation.locator(`a[href="#${id}"]`).click();
   }
 
-  async verifyCaseOrder() {
-    const caseScreens = this.main.locator('[data-k="cases"]');
-    await expect(caseScreens).toHaveCount(stories.length + 1);
-    for (const [index, story] of stories.entries()) {
-      const screen = caseScreens.nth(index);
-      await expect(screen).toContainText(`대표 사례 ${index + 1}/${stories.length}`);
-      await expect(screen.getByRole('heading', { name: story.heading, exact: true })).toBeVisible();
-      await expect(screen.getByRole('link')).toHaveAttribute('href', story.path);
+  async openCases() {
+    await this.open('/#cases');
+    await this.expectScreen(1);
+    await this.expectCard(0);
+  }
+
+  async expectCard(index: number) {
+    await expect(this.cases.getByRole('tab', { selected: true })).toHaveText(cardNames[index]);
+    await expect(this.cards.nth(index)).toBeVisible();
+  }
+
+  async expectStackedCards() {
+    await expect(this.cases.locator('.tabbar')).toBeHidden();
+    await expect(this.cases.locator('.arrows')).toBeHidden();
+    await expect(this.cards).toHaveCount(cardNames.length);
+    for (const card of await this.cards.all()) await expect(card).toBeVisible();
+    const boxes = await this.cards.evaluateAll((cards) =>
+      cards.map((card) => {
+        const { top, bottom } = card.getBoundingClientRect();
+        return { top, bottom };
+      }),
+    );
+    for (let i = 1; i < boxes.length; i++) {
+      expect(boxes[i].top).toBeGreaterThanOrEqual(boxes[i - 1].bottom);
     }
-    const sales = caseScreens.nth(1);
+    await expect(this.cases.getByRole('link')).toHaveCount(stories.length);
+  }
+
+  async verifyCaseOrder() {
+    await expect(this.cards).toHaveCount(cardNames.length);
+    await expect(this.tabs).toHaveText(cardNames);
+    for (const [index, story] of stories.entries()) {
+      await this.tabs.nth(index).click();
+      await this.expectCard(index);
+      const card = this.cards.nth(index);
+      await expect(card).toContainText(`대표 사례 ${index + 1}/${stories.length}`);
+      await expect(card.getByRole('heading', { name: story.heading, exact: true })).toBeVisible();
+      await expect(card.locator('.lead')).toHaveText(/\S/);
+      await expect(card.locator('.own dt')).toHaveText('맡은 일');
+      await expect(card.locator('.own dd')).toHaveText(/\S/);
+      await expect(card.locator('.sl-main .small')).toHaveText(/\S/);
+      await expect(card.locator('.story dd')).toHaveCount(3);
+      await expect(card.locator('.nums b')).toHaveText(story.facts);
+      await expect(card.getByRole('link')).toHaveAttribute('href', story.path);
+    }
+    const sales = this.cards.nth(1).locator('.story');
     await expect(sales.locator('dt').nth(2)).toHaveText('가려낸 것');
     await expect(sales.locator('dd').nth(2)).toHaveText(
       /청구액이 정확히 두 배.*테스트 데이터 중복.*58개/,
     );
-    const others = caseScreens.last();
+    await this.tabs.last().click();
+    await this.expectCard(cardNames.length - 1);
+    const others = this.cards.last();
     await expect(others.getByRole('heading')).toHaveText([
       '다른 사례',
       '병원 문의를 핫픽스와 정기 배포로 나눈 기준',

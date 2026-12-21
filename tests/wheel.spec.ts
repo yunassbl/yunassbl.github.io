@@ -1,7 +1,9 @@
 import { expect, test } from '@playwright/test';
 import { HomePage } from './pages/home';
 
-test('continuous wheel rotation advances at least three screens', async ({ page }) => {
+test('continuous wheel rotation advances at least three steps through sections and cards', async ({
+  page,
+}) => {
   const home = new HomePage(page);
   await home.start();
   await home.expectScreen(0);
@@ -12,7 +14,15 @@ test('continuous wheel rotation advances at least three screens', async ({ page 
     await page.mouse.wheel(0, 100);
     await page.waitForTimeout(100);
   }
-  await expect.poll(() => page.evaluate(() => scrollY / innerHeight)).toBeGreaterThanOrEqual(3);
+  // Each card after the first adds one step without increasing the scroll offset.
+  await expect
+    .poll(() =>
+      home.tabs.evaluateAll((tabs) => {
+        const card = tabs.findIndex((tab) => tab.getAttribute('aria-selected') === 'true');
+        return scrollY / innerHeight + card;
+      }),
+    )
+    .toBeGreaterThanOrEqual(3);
 });
 
 test('a decelerating swipe advances just one screen', async ({ page }) => {
@@ -30,8 +40,10 @@ test('a decelerating swipe advances just one screen', async ({ page }) => {
   );
   expect(handled).toEqual(Array(9).fill(true));
   await home.expectScreen(1);
+  await home.expectCard(0);
   await page.waitForTimeout(500);
   await home.expectScreen(1);
+  await home.expectCard(0);
 });
 
 test('reversing a wheel movement during the transition returns to the first screen', async ({
@@ -41,6 +53,7 @@ test('reversing a wheel movement during the transition returns to the first scre
   const home = new HomePage(page);
   await home.start();
   await home.expectScreen(0);
+  await home.expectCard(0);
   await page.mouse.move(720, 450);
   // Reverse on the first moving frame. Waiting for a round trip to the test runner
   // can let the page pass the midpoint, where rounding also gives the correct target.
@@ -63,4 +76,5 @@ test('reversing a wheel movement during the transition returns to the first scre
   await home.expectScreen(0);
   await page.waitForTimeout(500);
   await home.expectScreen(0);
+  await home.expectCard(0);
 });

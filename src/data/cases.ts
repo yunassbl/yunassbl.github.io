@@ -3,6 +3,7 @@ import { appium, duplicateRequest, hotfix } from './site';
 
 interface CaseContent {
   title: string;
+  short: string;
   description: string;
   summary: string;
   tag: string;
@@ -10,6 +11,7 @@ interface CaseContent {
   environment: string;
   situationTitle?: string;
   situation: string;
+  facts: [string, string][];
   story: [string, string][];
 }
 
@@ -30,7 +32,10 @@ export const caseLabels = {
   environment: '환경',
   tag: '기술',
   situation: '상황',
+  previous: '이전 사례',
   next: '다음 사례',
+  viewPage: '페이지로 보기',
+  close: '닫기',
   stroke: ['입력한 글씨', '수정 전', '수정 후'],
   example: '원리를 설명하기 위해 다시 만든 예시입니다.',
 };

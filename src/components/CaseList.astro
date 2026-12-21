@@ -1,66 +1,104 @@
 ---
 import { ui } from '../data/site';
-import { cases, others } from '../data/cases';
+import { caseLabels, cases, others } from '../data/cases';
 import StrokeExample from './StrokeExample.astro';
+import '../styles/cards.css';
 
 interface Props {
   number: string;
   label: string;
 }
 const { number, label } = Astro.props;
+const tabs = [...cases.map((c) => c.short), ui.other];
 ---
 
-<section aria-label={label}>
-  {cases.map((c, i) => (
-    <div class="s" data-k="cases" id={i === 0 ? 'cases' : undefined}>
-      <article class="in split">
-        <div>
-          <p class="no">
-            {number}
-            <span>
-              {label} {i + 1}/{cases.length}
-            </span>
-          </p>
-          <h2>{c.title}</h2>
-          <p class="lead">{c.summary}</p>
-          <p class="dim small">{c.tag}</p>
-          <a class="more" href={c.href}>
-            {ui.more}
-            <span class="vh"> {c.title}</span>
-          </a>
-        </div>
-        <div class="card story">
-          {c.slug === 'pen-stroke' && <StrokeExample />}
-          <dl>
-            {c.story.map(([title, body]) => (
-              <>
-                <dt>{title}</dt>
-                <dd>{body}</dd>
-              </>
-            ))}
-          </dl>
-        </div>
-      </article>
-    </div>
-  ))}
-  <div class="s" data-k="cases">
-    <div class="in">
-      <p class="no">
-        {number}
-        <span>{label}</span>
-      </p>
-      <h2>{ui.other}</h2>
-      <ul class="rows others">
-        {others.map((c) => (
-          <li>
-            <h3>{c.title}</h3>
-            <div>
-              {c.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
-              {c.tag && <p class="dim small">{c.tag}</p>}
-            </div>
-          </li>
+<section class="s cases" id="cases" data-k="cases" aria-labelledby="h-cases">
+  <div class="in">
+    <div class="deck-head">
+      <h2 id="h-cases">
+        <span aria-hidden="true">{number}</span>
+        {label}
+      </h2>
+      <div class="tabbar" role="tablist" aria-label={label}>
+        {tabs.map((title, index) => (
+          <button
+            type="button"
+            id={'tab-' + (index + 1)}
+            role="tab"
+            aria-controls={'slide-' + (index + 1)}
+            aria-selected={index === 0 ? 'true' : 'false'}
+            tabindex={index === 0 ? 0 : -1}
+          >
+            {title}
+          </button>
         ))}
-      </ul>
+        <i aria-hidden="true"></i>
+      </div>
+      <div class="arrows">
+        <button type="button" class="prev" aria-label={caseLabels.previous} aria-disabled="true">
+          ←
+        </button>
+        <button type="button" class="next" aria-label={caseLabels.next} aria-disabled="false">
+          →
+        </button>
+      </div>
+    </div>
+    <div class="deck-stage">
+      {cases.map((c, index) => (
+        <article class="slide" id={'slide-' + (index + 1)} data-case={c.slug}>
+          <div class="sl-main">
+            <p class="kick">
+              {label} {index + 1}/{cases.length}
+            </p>
+            <h3>{c.title}</h3>
+            <p class="lead">{c.summary}</p>
+            <dl class="own">
+              <dt>{caseLabels.role}</dt>
+              <dd>{c.role}</dd>
+            </dl>
+            <p class="dim small">{c.tag}</p>
+            <a class="btn main open-case" href={c.href}>
+              {ui.more}
+              <span class="vh"> {c.title}</span>
+            </a>
+          </div>
+          <div class="sl-side">
+            {c.slug === 'pen-stroke' && <StrokeExample />}
+            <dl class="story">
+              {c.story.map(([title, body]) => (
+                <>
+                  <dt>{title}</dt>
+                  <dd>{body}</dd>
+                </>
+              ))}
+            </dl>
+          </div>
+          <ul class="nums">
+            {c.facts.map(([value, detail]) => (
+              <li>
+                <b>{value}</b>
+                <span>{detail}</span>
+              </li>
+            ))}
+          </ul>
+        </article>
+      ))}
+      <article class="slide others-slide" id={'slide-' + tabs.length}>
+        <h3>{ui.other}</h3>
+        <ul class="rows others">
+          {others.map((c) => (
+            <li>
+              <h3>{c.title}</h3>
+              <div>
+                {c.paragraphs.map((paragraph) => (
+                  <p>{paragraph}</p>
+                ))}
+                {c.tag && <p class="dim small">{c.tag}</p>}
+              </div>
+            </li>
+          ))}
+        </ul>
+      </article>
     </div>
   </div>
 </section>

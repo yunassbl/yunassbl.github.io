@@ -1,6 +1,7 @@
 ---
 import Layout from '../layouts/Layout.astro';
 import { profile, sections, numberLabel } from '../data/site';
+import { caseLabels } from '../data/cases';
 import Intro from '../components/Intro.astro';
 import CaseList from '../components/CaseList.astro';
 import Career from '../components/Career.astro';
@@ -41,6 +42,23 @@ const views = { intro: Intro, career: Career, way: Way, projects: Projects, cont
       );
     })}
   </main>
+  <dialog class="sheet" aria-labelledby="sheet-h">
+    <div class="sheet-bar">
+      <p>
+        <b></b>
+        <span></span>
+      </p>
+      <div>
+        <a class="sheet-page" href="#">
+          {caseLabels.viewPage}
+        </a>
+        <button class="sheet-x" type="button">
+          {caseLabels.close}
+        </button>
+      </div>
+    </div>
+    <div class="sheet-body" tabindex="-1"></div>
+  </dialog>
   <script>
     import '../scripts/home';
   </script>

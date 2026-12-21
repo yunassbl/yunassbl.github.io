@@ -6,18 +6,22 @@ test.use({ reducedMotion: 'reduce' });
 
 test('five featured stories precede the short cases', async ({ page }) => {
   const home = new HomePage(page);
-  await home.start();
+  await home.openCases();
   await home.verifyCaseOrder();
 });
 
 for (const width of [320, 1440]) {
-  test(`pen stroke diagrams line up on the home and article pages at ${width}px`, async ({ page }) => {
+  test(`pen stroke diagrams line up on the home and article pages at ${width}px`, async ({
+    page,
+  }) => {
     await page.setViewportSize({ width, height: 900 });
+    const home = new HomePage(page);
+    await home.open('/#cases');
+    if (width >= 1000) await home.cases.getByRole('tab', { name: '차트 필기' }).click();
+    await home.verifyStrokeComparison();
     const portfolio = new PortfolioPage(page);
-    for (const path of ['/', '/cases/pen-stroke/']) {
-      await portfolio.open(path);
-      await portfolio.verifyStrokeComparison();
-    }
+    await portfolio.open('/cases/pen-stroke/');
+    await portfolio.verifyStrokeComparison();
   });
 }
 

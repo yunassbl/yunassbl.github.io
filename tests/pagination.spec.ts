@@ -1,5 +1,5 @@
 import { test, expect } from '@playwright/test';
-import { HomePage, screens, sections } from './pages/home';
+import { cardNames, HomePage, screens } from './pages/home';
 
 // Recording every animation frame can stall Chromium during parallel page transitions.
 // Keep the action trace, DOM snapshots and a screenshot of the failure instead.
@@ -15,27 +15,51 @@ for (const viewport of [
   test.describe(`${viewport.width}×${viewport.height} pagination`, () => {
     test.use({ viewport });
 
-    test('one wheel notch advances one full screen, also in reverse', async ({ page }) => {
+    test('each wheel notch moves one step between the introduction and the first two cases', async ({
+      page,
+    }) => {
       const home = new HomePage(page);
       await home.start();
       await home.expectScreen(0);
-      for (let index = 1; index < screens.length; index++) {
-        await home.singleWheel(100);
-        await home.expectScreen(index);
+      for (const [delta, card] of [
+        [100, 0],
+        [100, 1],
+        [-100, 0],
+      ]) {
+        await home.singleWheel(delta);
+        await home.expectScreen(1);
+        await home.expectCard(card);
       }
       await home.singleWheel(-100);
-      await home.expectScreen(screens.length - 2);
+      await home.expectScreen(0);
     });
 
-    test('PageDown traverses all eleven screens and PageUp returns one', async ({ page }) => {
+    test('PageDown and PageUp traverse all six sections and six case cards in order', async ({
+      page,
+    }) => {
       const home = new HomePage(page);
       await home.start();
-      for (let index = 1; index < screens.length; index++) {
+      await home.expectScreen(0);
+      for (let i = 0; i < cardNames.length; i++) {
+        await page.keyboard.press('PageDown');
+        await home.expectScreen(1);
+        await home.expectCard(i);
+      }
+      for (let index = 2; index < screens.length; index++) {
         await page.keyboard.press('PageDown');
         await home.expectScreen(index);
       }
+      for (let index = screens.length - 2; index >= 2; index--) {
+        await page.keyboard.press('PageUp');
+        await home.expectScreen(index);
+      }
+      for (let i = cardNames.length - 1; i >= 0; i--) {
+        await page.keyboard.press('PageUp');
+        await home.expectScreen(1);
+        await home.expectCard(i);
+      }
       await page.keyboard.press('PageUp');
-      await home.expectScreen(screens.length - 2);
+      await home.expectScreen(0);
     });
 
     test('entries in the table of contents land on the first screen of each section', async ({
@@ -43,10 +67,11 @@ for (const viewport of [
     }) => {
       const home = new HomePage(page);
       await home.start();
-      await expect(home.navigation.getByRole('link')).toHaveCount(sections.length);
-      for (const section of [...sections.slice(1), 'intro']) {
+      await expect(home.navigation.getByRole('link')).toHaveCount(screens.length);
+      for (const section of [...screens.slice(1), 'intro']) {
         await home.selectSection(section);
         await home.expectScreen(screens.indexOf(section));
+        if (section === 'cases') await home.expectCard(0);
       }
     });
   });
@@ -59,14 +84,36 @@ test('the home page keeps full-screen paging at 1280×700', async ({ page }) => 
   await expect(page.locator('html')).toHaveClass(/\bpaged\b/);
 });
 
-test('spaced wheel notches move forward and back with reduced motion', async ({ page }) => {
+test('spaced wheel notches visit every case between the introduction and career in both directions', async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const home = new HomePage(page);
   await home.start();
+  for (let i = 0; i < cardNames.length; i++) {
+    await home.singleWheel(100);
+    await home.expectScreen(1);
+    await home.expectCard(i);
+  }
   await home.singleWheel(100);
-  await home.expectScreen(1);
+  await home.expectScreen(screens.indexOf('career'));
+  for (let i = cardNames.length - 1; i >= 0; i--) {
+    await home.singleWheel(-100);
+    await home.expectScreen(1);
+    await home.expectCard(i);
+  }
   await home.singleWheel(-100);
   await home.expectScreen(0);
+});
+
+test('entering the cases from a career link starts at the last card', async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: 'reduce' });
+  const home = new HomePage(page);
+  await home.open('/#career');
+  await home.expectScreen(screens.indexOf('career'));
+  await home.singleWheel(-100);
+  await home.expectScreen(1);
+  await home.expectCard(cardNames.length - 1);
 });
 
 test('short desktops use continuous scrolling', async ({ page }) => {

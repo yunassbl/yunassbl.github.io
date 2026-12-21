@@ -18,6 +18,15 @@ const next = cases[(index + 1) % cases.length];
 ---
 
 <Layout title={title} description={description} currentCase={slug}>
+  <script is:inline>
+    // 본문이 보이자마자 뒤로 가도 처리할 수 있도록 외부 모듈보다 먼저 등록한다.
+    const articlePath = location.pathname;
+    window.addEventListener('popstate', () => {
+      if (location.pathname === articlePath) return;
+      history.replaceState({ ...history.state, returnFromCase: articlePath }, '');
+      location.reload();
+    });
+  </script>
   <main id="main">
     <article class="case">
       <h1>{title}</h1>
@@ -52,21 +61,7 @@ const next = cases[(index + 1) % cases.length];
 </Layout>
 
 <script>
-  // WebKit의 이전 스크롤 애니메이션이 다음 코드 칸의 방향키 입력을 가로채지 않게 한다.
-  document.querySelectorAll<HTMLPreElement>('.case pre[tabindex="0"]').forEach((block) => {
-    block.addEventListener('keydown', (event) => {
-      if (
-        event.altKey ||
-        event.ctrlKey ||
-        event.metaKey ||
-        event.shiftKey ||
-        event.defaultPrevented
-      )
-        return;
-      if (event.key !== 'ArrowRight' && event.key !== 'ArrowLeft') return;
-      if (block.scrollWidth <= block.clientWidth) return;
-      event.preventDefault();
-      block.scrollBy({ left: event.key === 'ArrowRight' ? 40 : -40, behavior: 'instant' });
-    });
-  });
+  import { setupCodeScroll } from '../../scripts/code-scroll';
+
+  setupCodeScroll(document.querySelector('article.case')!);
 </script>
