@@ -6,6 +6,19 @@ for (const path of routes) {
     const portfolio = new PortfolioPage(page);
     await portfolio.open(path);
     await portfolio.verifyPreview();
+    if (path === '/cases/sales-stats/') {
+      const lead = portfolio.main.locator('.lead');
+      await expect(lead).toHaveText(/청구액이 두 배.*테스트 데이터 문제/);
+      const description = await lead.innerText();
+      await expect(page.locator('meta[name="description"]')).toHaveAttribute(
+        'content',
+        description,
+      );
+      await expect(page.locator('meta[property="og:description"]')).toHaveAttribute(
+        'content',
+        description,
+      );
+    }
   });
 }
 
@@ -50,6 +63,10 @@ test('the next link visits all five stories and returns to the first', async ({ 
 test('the story menu lands on the selected article', async ({ page }) => {
   const portfolio = new PortfolioPage(page);
   await portfolio.open(stories[0].path);
+  const links = portfolio.navigation.getByRole('link');
+  expect(
+    await links.evaluateAll((items) => items.map((link) => link.getAttribute('href'))),
+  ).toEqual(stories.map((story) => story.path));
   for (const story of [...stories.slice(1), stories[0]]) {
     await portfolio.navigation.getByRole('link', { name: new RegExp(story.heading) }).click();
     await portfolio.verifyStory(story);
@@ -78,10 +95,19 @@ for (const width of [320, 375, 768, 1440]) {
 test('home has the right destinations for every story and contact action', async ({ page }) => {
   const portfolio = new PortfolioPage(page);
   await portfolio.open('/');
+  const intro = portfolio.main.locator('#intro').getByRole('link');
+  await expect(intro).toHaveText(['대표 사례 보기', '경력기술서']);
+  await expect(intro.nth(0)).toHaveAttribute('href', '#cases');
+  await expect(intro.nth(1)).toHaveAttribute('href', '/resume/');
   for (const { path, heading } of stories) {
     const link = portfolio.main.getByRole('link', { name: new RegExp(heading) });
     await expect(link).toHaveAttribute('href', path);
   }
+  await expect(portfolio.main.locator('#projects').getByRole('heading', { level: 3 })).toHaveText([
+    '그냥 챙겨요 출시 준비 중',
+    'Just Admin',
+    'Just Portfolio',
+  ]);
   const contact = portfolio.main.locator('#contact');
   await expect(contact.getByRole('link', { name: 'jjjyyun@gmail.com' })).toHaveAttribute(
     'href',

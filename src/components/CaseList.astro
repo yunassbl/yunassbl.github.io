@@ -55,7 +55,7 @@ const { number, label } = Astro.props;
           <li>
             <h3>{c.title}</h3>
             <div>
-              <p>{c.summary}</p>
+              {c.paragraphs.map((paragraph) => <p>{paragraph}</p>)}
               {c.tag && <p class="dim small">{c.tag}</p>}
             </div>
           </li>

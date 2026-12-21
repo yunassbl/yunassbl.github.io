@@ -21,14 +21,4 @@ export const projects = [
     demo: 'https://yunassbl.github.io/just_portfolio/',
     repo: 'https://github.com/yunassbl/just_portfolio',
   },
-  {
-    title: 'Just Where',
-    resume: '장소 추천 앱',
-    body: '테마와 반경을 고르면 주변 장소 3곳을 추천하는 앱',
-  },
-  {
-    title: 'Just Workout',
-    resume: '운동 기록 앱',
-    body: '카드를 뽑아 나온 대로 운동하고 기록하는 앱',
-  },
 ];

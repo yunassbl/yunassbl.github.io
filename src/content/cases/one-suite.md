@@ -44,8 +44,8 @@ situation: 2025년에는 테스트, 스테이징, 운영 서버용 시나리오�
 </div>
 
 <pre tabindex="0"><code><span class="c"># 같은 시나리오를 서버 이름만 바꿔 실행</span>
-TARGET_ENV=staging npx playwright test tests/e2e
-TARGET_ENV=prod npx playwright test tests/e2e</code></pre>
+TEST_SERVER=staging npx playwright test
+TEST_SERVER=prod npx playwright test</code></pre>
 
 ## 서버마다 다른 부분 맞추기
 
@@ -63,16 +63,15 @@ TARGET_ENV=prod npx playwright test tests/e2e</code></pre>
 await expect(banner).toBeVisible();         // 스테이징
 await expect(banner.nth(1)).toBeVisible();  // 운영
 
-<span class="a">// 수정 후: 떠 있는 것을 닫고, 남아 있으면 다시 시도</span>
-for (let attempt = 1; attempt &lt;= attempts; attempt += 1) {
-  await this.closeButtonIfExists();
-  await this.closePopupIfExists();
-  await this.closeBannerIfExists();
-
-  if (!(await this.hasBlockingOverlay())) return;
-  await waitForLoadingDone(this.page);
+<span class="a">// 수정 후: 떠 있는 것을 모두 닫고, 남아 있으면 다시 시도</span>
+for (let attempt = 1; attempt &lt;= 3; attempt += 1) {
+  for (const close of [popupCloseButton, bannerCloseButton]) {
+    if (await close.isVisible()) await close.click();
+  }
+  if (!(await overlay.isVisible())) break;
+  await expect(loading).toBeHidden();  <span class="c">// 화면이 다 뜬 뒤 다시 확인</span>
 }</code></pre>
-<p class="dim small">수정 전은 이해를 돕기 위한 예시이고, 수정 후는 실제 테스트 코드에서 필요한 부분만 옮겼습니다.</p>
+<p class="dim small">이 페이지의 코드는 회사 테스트 코드가 아니라, 같은 방식을 보여주려고 새로 쓴 예시입니다.</p>
 
 ## 결과
 

@@ -30,30 +30,31 @@ situation: 병원 직원은 부서, 담당 의사, 시술 같은 조건으로 �
   <li>다음 테스트에 영향이 없도록 필터 삭제</li>
 </ol>
 
-<pre tabindex="0"><code>async runFilterCase(filterName, expectedName, setFilter) {
-  await this.deleteFilterIfVisible(filterName);
-  try {
-    await setFilter();
-    await this.saveFilter(filterName);
-    await this.assertFilterActive(filterName);  <span class="c">// 저장한 필터가 적용됐는지</span>
-    await this.clickSearch();
-    await this.expectRowByName(expectedName);   <span class="c">// 고정 데이터가 나오는지</span>
-  } finally {
-    await this.deleteFilterIfVisible(filterName);  <span class="c">// 실패해도 필터 정리</span>
-  }
+<pre tabindex="0"><code><span class="c">// 예시 데이터: 검색하면 반드시 나와야 하는 고객</span>
+const fixture = { customer: '기준 고객 A', doctor: '의사 B' };
+const filter = '의사 B만 보기';
+
+try {
+  await list.chooseDoctor(fixture.doctor);
+  await list.saveFilter(filter);
+  await list.expectFilterApplied(filter);                  <span class="c">// 저장한 필터가 적용됐는지</span>
+  await list.search();
+  await expect(list.row(fixture.customer)).toBeVisible();  <span class="c">// 고정 데이터가 나오는지</span>
+} finally {
+  await list.deleteFilter(filter);                         <span class="c">// 실패해도 필터 정리</span>
 }</code></pre>
-<p class="dim small">이 페이지의 코드는 실제 테스트 코드에서 필요한 부분만 옮기고 이름을 정리한 것입니다.</p>
+<p class="dim small">이 페이지의 코드는 회사 테스트 코드가 아니라, 같은 방식을 보여주려고 새로 쓴 예시입니다.</p>
 
 저장한 필터는 같은 계정의 다른 테스트에도 보입니다. 중간에 실패해도 다음 테스트에 영향을 주지 않도록 삭제를 `finally`에 넣었습니다.
 
 필터 버튼이 보인다고 조건이 적용된 것은 아닙니다. 그래서 보이는지와 적용됐는지를 따로 확인했습니다.
 
-<pre tabindex="0"><code>const chip = this.page.getByRole('button', { name: filterName, exact: true });
+<pre tabindex="0"><code>async expectFilterApplied(name) {
+  const chip = this.page.getByRole('button', { name, exact: true });
 
-await expect(chip).toBeVisible();  <span class="c">// 화면에 보이는지</span>
-await expect
-  .poll(() => chip.evaluate((el) => el.classList.contains('active')))
-  .toBe(true);                     <span class="c">// 실제로 적용됐는지</span></code></pre>
+  await expect(chip).toBeVisible();              <span class="c">// 화면에 보이는지</span>
+  await expect(chip).toHaveClass(/\bactive\b/);  <span class="c">// 실제로 적용됐는지</span>
+}</code></pre>
 
 값을 비교하는 방식은 화면에 따라 두 가지를 썼습니다. 조회 화면은 고정 데이터로 확인했습니다.
 
@@ -63,12 +64,12 @@ await expect
   <li><span>예약, 접수 등 등록 화면: 선택한 값으로 비교</span><span>콤보박스에서 임의의 항목을 고르고 그 값을 저장해 둔 뒤, 등록된 목록에 같은 값이 나오는지 확인</span></li>
 </ul>
 
-<pre tabindex="0"><code><span class="c">// 고른 값을 저장해 두고</span>
-this.selectedDoctor = await option.innerText();
-await option.click();
+<pre tabindex="0"><code><span class="c">// 콤보박스에서 아무 항목이나 고르고, 고른 값을 기억해 둔다</span>
+const doctor = await form.pickAnyOption('담당 의사');
+await form.submit();
 
-<span class="c">// 등록한 뒤 목록에 같은 값이 있는지 확인</span>
-await this.verifyVisibleByName('cell', this.selectedDoctor);</code></pre>
+<span class="c">// 등록된 목록에 같은 값이 나오는지 확인</span>
+await expect(list.cell(doctor)).toBeVisible();</code></pre>
 
 대규모 배포를 앞두고 이 테스트 445개를 하루에 돌렸습니다. 실패한 테스트의 원인을 정리한 뒤 최종적으로 모두 통과했습니다.
 
@@ -87,13 +88,12 @@ await this.verifyVisibleByName('cell', this.selectedDoctor);</code></pre>
 
 화면 쪽은 테스트 코드로 확인했습니다. 없어진 값의 칸은 비어 있어야 하고, 검색 결과에는 같은 고객이 그대로 나와야 합니다.
 
-<pre tabindex="0"><code>await customers.clickFilterChip(FILTER_NAME);
+<pre tabindex="0"><code><span class="c">// 의사 B를 미사용으로 바꾼 뒤, 저장해 둔 필터를 다시 적용</span>
+await list.applySavedFilter(filter);
 
-await expect(customers.gradeCombo).toHaveValue('');   <span class="c">// 없어진 값은 비워짐</span>
-await expect(customers.doctorCombo).toHaveValue('');
-
-await customers.clickSearch();
-await expect(nameCell).toHaveText(CUSTOMER_NAME);     <span class="c">// 결과는 그대로</span></code></pre>
+await expect(list.doctorSelect).toHaveValue('');         <span class="c">// 없어진 값은 비워짐</span>
+await list.search();
+await expect(list.row(fixture.customer)).toBeVisible();  <span class="c">// 결과는 그대로</span></code></pre>
 
 저장된 데이터가 망가진 것이 아니라, 화면이 없어진 값을 걸러내는 동작이라는 것을 확인했습니다.
 
