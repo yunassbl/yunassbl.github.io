@@ -1,6 +1,13 @@
 import { test, expect } from '@playwright/test';
 import { HomePage, screens, sections } from './pages/home';
 
+// Recording every animation frame can stall Chromium during parallel page transitions.
+// Keep the action trace, DOM snapshots and a screenshot of the failure instead.
+test.use({
+  trace: { mode: 'retain-on-failure', screenshots: false },
+  screenshot: 'only-on-failure',
+});
+
 for (const viewport of [
   { width: 1440, height: 900 },
   { width: 1280, height: 720 },
@@ -44,6 +51,13 @@ for (const viewport of [
     });
   });
 }
+
+test('the home page keeps full-screen paging at 1280×700', async ({ page }) => {
+  await page.setViewportSize({ width: 1280, height: 700 });
+  const home = new HomePage(page);
+  await home.start();
+  await expect(page.locator('html')).toHaveClass(/\bpaged\b/);
+});
 
 test('spaced wheel notches move forward and back with reduced motion', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
