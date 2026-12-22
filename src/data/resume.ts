@@ -27,8 +27,8 @@ export const resume = {
   tools: [
     ['웹 자동화', 'Playwright, Selenium IDE, ATAM'],
     ['앱 자동화', 'Appium, WebdriverIO'],
-    ['API 테스트', 'Postman'],
-    ['부하 테스트', 'k6'],
+    ['API 테스트', 'Playwright, Postman'],
+    ['부하 테스트', 'k6, Playwright'],
     ['분석', 'Sentry, Chrome DevTools, Grafana'],
     ['협업', 'Jira, Slack, Microsoft Teams, Redmine, Orchestra'],
     ['AI', 'Claude, Codex, MCP'],

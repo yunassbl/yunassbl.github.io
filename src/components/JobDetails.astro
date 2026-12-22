@@ -4,23 +4,25 @@ import { ui } from '../data/site';
 
 interface Props {
   job: (typeof career)[number];
+  resume?: boolean;
 }
-const { job } = Astro.props;
+const { job, resume = false } = Astro.props;
 ---
 
 {job.projects.map((project) => (
-  <>
+  <div class="proj">
     <h4>
       {project.name}
       <span>{project.period}</span>
     </h4>
     <p class="desc">{project.description}</p>
     <ul class="dots">
-      {project.tasks.map((task) => (
-        <li>{task}</li>
-      ))}
+      {project.tasks.map((task) => {
+        const text = typeof task === 'string' ? task : resume && task.resumeOnly;
+        return text && <li>{text}</li>;
+      })}
     </ul>
-  </>
+  </div>
 ))}
 <p class="tools">
   <b>{ui.tools}</b>

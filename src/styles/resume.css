@@ -126,7 +126,6 @@
   .doc .job {
     margin-top: 8pt;
     padding-top: 7pt;
-    break-inside: avoid;
   }
   .doc .job h3 {
     font-size: 11.5pt;
@@ -178,11 +177,13 @@
   .tools {
     margin-top: 6pt;
     font-size: 9.5pt;
+    break-before: avoid;
   }
   .doc .job h4 span {
     display: inline;
     margin-left: 12px;
   }
+  .proj,
   .portfolio-links,
   .resume .dots li {
     break-inside: avoid;

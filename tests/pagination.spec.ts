@@ -84,6 +84,82 @@ test('the home page keeps full-screen paging at 1280×700', async ({ page }) => 
   await expect(page.locator('html')).toHaveClass(/\bpaged\b/);
 });
 
+test.describe('section alignment at the end of a scroll', () => {
+  test.use({ viewport: { width: 1280, height: 720 }, reducedMotion: 'reduce' });
+
+  test('an interrupted PageUp keeps the last case as its destination in Chromium', async ({
+    page,
+    browserName,
+  }) => {
+    const home = new HomePage(page);
+    await home.open('/#career');
+    await home.expectScreen(2);
+    // Complete the interruption in one task, independent of frame timing on the test runner.
+    const offsets = await page.evaluate(() => {
+      document.documentElement.style.scrollSnapType = 'none';
+      const target = document.getElementById('cases')!;
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageUp', cancelable: true }));
+      window.scrollBy({ top: 476, behavior: 'instant' });
+      const before = target.getBoundingClientRect().top;
+      document.dispatchEvent(new Event('scrollend', { bubbles: true }));
+      return [before, target.getBoundingClientRect().top];
+    });
+    expect(offsets).toEqual([-476, browserName === 'chromium' ? 0 : -476]);
+    if (browserName === 'chromium') await home.expectScreen(1);
+    await home.expectCard(cardNames.length - 1);
+  });
+
+  test('manual scrolling respects aligned sections and an expired destination', async ({
+    page,
+    browserName,
+  }) => {
+    await page.clock.install();
+    const home = new HomePage(page);
+    await home.start();
+    await home.expectScreen(0);
+    const aligned = await page.evaluate(() => {
+      document.documentElement.style.scrollSnapType = 'none';
+      window.dispatchEvent(new KeyboardEvent('keydown', { key: 'PageDown', cancelable: true }));
+      const career = document.getElementById('career')!;
+      return [0, 1].map((offset) => {
+        window.scrollTo({ top: career.offsetTop + offset, behavior: 'instant' });
+        document.dispatchEvent(new Event('scrollend', { bubbles: true }));
+        return career.getBoundingClientRect().top;
+      });
+    });
+    expect(aligned).toEqual([0, -1]);
+    await page.clock.fastForward(1501);
+    const top = await page.evaluate(() => {
+      const career = document.getElementById('career')!;
+      window.scrollTo({ top: career.offsetTop - 244, behavior: 'instant' });
+      document.dispatchEvent(new Event('scrollend', { bubbles: true }));
+      return career.getBoundingClientRect().top;
+    });
+    expect(top).toBe(browserName === 'chromium' ? 0 : 244);
+  });
+
+  test('the page stays in place behind a dialog and in continuous layouts', async ({ page }) => {
+    const home = new HomePage(page);
+    await home.openCases();
+    await page.getByRole('tabpanel').getByRole('link').click();
+    await expect(page.getByRole('dialog')).toBeVisible();
+    const interrupt = () =>
+      page.evaluate(() => {
+        document.documentElement.style.scrollSnapType = 'none';
+        const start = scrollY;
+        window.scrollBy({ top: 120, behavior: 'instant' });
+        document.dispatchEvent(new Event('scrollend', { bubbles: true }));
+        return scrollY - start;
+      });
+    expect(await interrupt()).toBe(120);
+    await page.getByRole('button', { name: '닫기' }).click();
+    await expect(page.getByRole('dialog')).toHaveCount(0);
+    await page.setViewportSize({ width: 1280, height: 600 });
+    await expect(page.locator('html')).not.toHaveClass(/\bpaged\b/);
+    expect(await interrupt()).toBe(120);
+  });
+});
+
 test('spaced wheel notches visit every case between the introduction and career in both directions', async ({
   page,
 }) => {

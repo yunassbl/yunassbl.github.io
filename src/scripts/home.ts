@@ -166,6 +166,22 @@ function move(direction: number, time = performance.now()) {
   target.scrollIntoView({ behavior: reduced.matches ? 'instant' : 'smooth' });
 }
 
+// Chromium can finish a smooth scroll between two mandatory snap points.
+// WebKit also exposes scrollend, but should keep its native snapping.
+if ('onscrollend' in window && /(?:Chrome|Chromium)\//.test(navigator.userAgent)) {
+  window.addEventListener('scrollend', (event) => {
+    if (event.target !== document && event.target !== window) return;
+    if (sheet.open || resized() || !root.classList.contains('paged')) return;
+
+    const distance = (screen: HTMLElement) => Math.abs(screen.getBoundingClientRect().top);
+    const nearest = screens.reduce((a, b) => (distance(a) <= distance(b) ? a : b));
+    // Respect a scrollbar drag that has already landed on a different section.
+    if (distance(nearest) <= 1) return;
+    const target = performance.now() - lastMove <= 1500 ? screens[goal] : nearest;
+    target.scrollIntoView({ behavior: 'instant' });
+  });
+}
+
 let swipe = initialSwipe;
 let swipeOnStage = false;
 

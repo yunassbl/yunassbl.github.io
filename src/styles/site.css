@@ -645,8 +645,8 @@ pre .a {
 .js .pick [aria-expanded='true'] {
   color: var(--accent);
 }
-.card > h4:first-child,
-.job h3 + h4 {
+.card > .proj:first-child > h4,
+.job h3 + .proj > h4 {
   margin-top: 4px;
 }
 :is(.card, .job) .desc {

@@ -1,5 +1,5 @@
 import { expect } from '@playwright/test';
-import { companies, expectJobDetails } from './home';
+import { companies, expectJobDetails, printAccent } from './home';
 import { accent, PortfolioPage, stories } from './portfolio';
 
 export class ResumePage extends PortfolioPage {
@@ -23,7 +23,8 @@ export class ResumePage extends PortfolioPage {
     await expect(this.heading).toHaveText('김정연 경력기술서');
   }
 
-  async verifyContents(color = accent) {
+  async verifyContents(view: 'resume' | 'print' = 'resume') {
+    const color = view === 'print' ? printAccent : accent;
     await expect(this.page).toHaveTitle('김정연 경력기술서');
     await expect(this.heading).toHaveText('김정연 경력기술서');
     await expect(this.main.getByRole('link', { name: 'jjjyyun@gmail.com' })).toHaveAttribute(
@@ -60,7 +61,7 @@ export class ResumePage extends PortfolioPage {
       const job = jobs.nth(index);
       await expect(job.getByRole('heading', { level: 3 })).toContainText(name);
       await expect(job.getByText(work)).toBeVisible();
-      await expectJobDetails(job, index, color);
+      await expectJobDetails(job, index, view);
     }
     const links = this.main.locator('a[href^="/cases/"]');
     await expect(links).toHaveText(stories.map((story) => story.heading));
@@ -79,8 +80,8 @@ export class ResumePage extends PortfolioPage {
     await expect(this.main.locator('dd')).toHaveText([
       'Playwright, Selenium IDE, ATAM',
       'Appium, WebdriverIO',
-      'Postman',
-      'k6',
+      'Playwright, Postman',
+      'k6, Playwright',
       'Sentry, Chrome DevTools, Grafana',
       'Jira, Slack, Microsoft Teams, Redmine, Orchestra',
       'Claude, Codex, MCP',
@@ -104,7 +105,19 @@ export class ResumePage extends PortfolioPage {
     await expect(this.printButton).toBeHidden();
     await expect(this.page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect(this.main.getByText('yunassbl.github.io')).toBeVisible();
-    await this.verifyContents('rgb(179, 71, 0)');
+    await this.verifyContents('print');
+    for (const job of await this.main.locator('.job').all()) {
+      await expect(job).toHaveCSS('break-inside', 'auto');
+      await expect(job.locator('h3')).toHaveCSS('break-after', 'avoid');
+      await expect(job.locator('h3 + .proj')).toHaveCount(1);
+      for (const project of await job.locator('.proj').all()) {
+        await expect(project).toHaveCSS('break-inside', 'avoid');
+      }
+      await expect(job.locator('.proj + .tools')).toHaveCSS('break-before', 'avoid');
+    }
+    const links = this.main.locator('.portfolio-links');
+    await expect(links.locator('h2')).toHaveCount(3);
+    await expect(links).toHaveCSS('break-inside', 'avoid');
     const sizes = await this.main
       .locator('.job .desc')
       .evaluateAll((nodes) => nodes.map((n) => parseFloat(getComputedStyle(n).fontSize)));

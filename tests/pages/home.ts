@@ -75,18 +75,41 @@ export const companies = [
   },
 ];
 
-export async function expectJobDetails(panel: Locator, index: number, color = accent) {
+const postmanTask =
+  'Postman으로 수정 배포 뒤 API 응답과 외부 업체 연동 응답을 직접 확인. 예: 완료 알림은 나오지만 카드사 값이 빠져 실제로는 반영되지 않던 카드 수납 수정';
+export const printAccent = 'rgb(179, 71, 0)';
+
+export async function expectJobDetails(
+  panel: Locator,
+  index: number,
+  view: 'card' | 'resume' | 'print' = 'card',
+) {
+  const color = view === 'print' ? printAccent : accent;
   const { projects, tools } = companies[index];
-  await expect(panel.locator(':scope > p:not(.desc, .tools)')).toHaveCount(0);
+  await expect(panel.locator(':scope > p:not(.tools)')).toHaveCount(0);
+  const groups = panel.locator(':scope > .proj');
+  await expect(groups).toHaveCount(projects.length);
   await expect(panel.locator('h4')).toHaveCount(projects.length);
-  await expect(panel.locator('h4 + .desc')).toHaveText(projects.map((p) => p.description));
-  await expect(panel.locator('.desc + ul')).toHaveCount(projects.length);
+  if (view !== 'print') await expect(panel.locator('h4').first()).toHaveCSS('margin-top', '4px');
   for (const [i, project] of projects.entries()) {
-    const heading = panel.locator('h4').nth(i);
+    const group = groups.nth(i);
+    const heading = group.locator('h4');
     await expect(heading).toContainText(project.name);
     await expect(heading.locator('span')).toHaveText(project.period);
     await expect(heading).toHaveCSS('color', color);
-    await expect(panel.locator('ul').nth(i).locator('li')).toHaveText(project.tasks);
+    await expect(group.locator('h4 + .desc')).toHaveText(project.description);
+    const tasks = group.locator('.desc + ul > li');
+    const expected: (RegExp | string)[] = [...project.tasks];
+    if (project.name === 'UNOCARE CRM') {
+      if (view !== 'card') {
+        expected.splice(3, 0, postmanTask);
+        await expect(tasks.nth(3)).toBeVisible();
+      } else {
+        await expect(tasks).toHaveCount(8);
+        await expect(group).not.toContainText('Postman');
+      }
+    }
+    await expect(tasks).toHaveText(expected);
   }
   await expect(panel.locator('.tools b')).toHaveText('사용한 도구');
   await expect(panel.locator('.tools')).toContainText(tools);
