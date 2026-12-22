@@ -645,12 +645,17 @@ pre .a {
 .js .pick [aria-expanded='true'] {
   color: var(--accent);
 }
-.top-line {
-  font-size: 18px;
-  line-height: 1.6;
-  font-weight: 600;
+.card > h4:first-child,
+.job h3 + h4 {
+  margin-top: 4px;
+}
+:is(.card, .job) .desc {
+  margin-top: 3px;
+  font-size: 15px;
+  color: var(--ink);
 }
 :is(.card, .job) h4 {
+  color: var(--accent);
   margin: 20px 0 0;
   font-size: 16px;
   font-weight: 700;
@@ -667,9 +672,8 @@ pre .a {
   gap: 7px;
   color: var(--dim);
 }
-:is(.card, .job) h4 + .dots {
+:is(.card, .job) .desc + .dots {
   margin-top: 8px;
-  gap: 4px;
 }
 .dots li {
   position: relative;
@@ -691,22 +695,8 @@ pre .a {
   color: var(--dim);
 }
 .tools b {
-  display: block;
+  margin-right: 10px;
   color: var(--accent);
-}
-.scope {
-  display: grid;
-  grid-template-columns: 92px minmax(0, 1fr);
-  gap: 10px 18px;
-  margin-top: 16px;
-  font-size: 15.5px;
-  line-height: 1.6;
-}
-.scope dt {
-  font-weight: 700;
-}
-.scope dd {
-  color: var(--dim);
 }
 @media (min-width: 1000px) {
   .js .pick {
@@ -738,6 +728,25 @@ pre .a {
   }
 }
 
+@media (min-width: 1000px) and (max-height: 800px), (1000px <= width < 1280px) {
+  .pick .card {
+    padding: 22px 28px;
+  }
+  .card h4 {
+    margin-top: 14px;
+  }
+  .card .dots {
+    gap: 2px;
+    line-height: 1.55;
+  }
+  .card .desc + .dots {
+    margin-top: 6px;
+  }
+  .card .tools {
+    margin-top: 12px;
+  }
+}
+
 /* 04 일하는 방식 */
 .way {
   display: grid;
@@ -766,9 +775,6 @@ pre .a {
   background: var(--panel);
   border-radius: 14px;
   padding: 26px 30px;
-  display: grid;
-  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
-  gap: 32px;
   margin: 26px 0 22px;
 }
 .app h3 {
@@ -778,22 +784,15 @@ pre .a {
   margin-top: 6px;
   color: var(--dim);
 }
-.app .big {
-  display: block;
-  font-size: 42px;
-  line-height: 1.15;
-  letter-spacing: -0.02em;
+/* 연락처 */
+#contact .in {
+  text-align: center;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  justify-items: center;
 }
-
-/* 06 연락처 */
-.links {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 4px 24px;
-}
-
 #contact .say {
-  margin-top: 28px;
+  margin-top: 22px;
 }
 .mail {
   display: inline-block;
@@ -804,15 +803,44 @@ pre .a {
   margin: 22px 0 8px;
   overflow-wrap: anywhere;
 }
-.run {
-  margin-top: 56px;
-  padding-top: 20px;
-  border-top: 1px solid var(--line);
+.pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 6px 20px;
-  color: var(--dim);
+  justify-content: center;
+  gap: 12px;
+  margin-top: 22px;
+}
+.pills a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding: 0 22px;
+  border: 1px solid #4a4a4a;
+  border-radius: 99px;
+  text-decoration: none;
+  font-weight: 600;
   font-size: 15px;
+}
+.pills a:hover {
+  border-color: var(--ink);
+}
+.end {
+  margin-top: 64px;
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  color: var(--dim);
+}
+
+.run {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px 20px;
+  font-size: 14px;
+}
+.copy {
+  font-size: 13.5px;
 }
 .run b {
   color: var(--ok);
@@ -834,14 +862,73 @@ pre .a {
   margin-top: 16px;
 }
 .case h2 {
-  margin-top: 60px;
   font-size: 25px;
+  color: var(--accent);
+}
+.case:not(.doc) h2 {
+  margin-top: 52px;
+  padding-top: 30px;
+  border-top: 1px solid var(--line);
 }
 .case h2 + * {
   margin-top: 12px;
 }
 .case > p {
   max-width: 40em;
+}
+.tally {
+  width: 100%;
+  margin-top: 18px;
+  border-collapse: collapse;
+  font-size: 15.5px;
+}
+.tally th,
+.tally td {
+  padding: 12px 10px;
+  border-top: 1px solid var(--line);
+  text-align: left;
+  vertical-align: top;
+}
+.tally thead th {
+  color: var(--dim);
+  font-weight: 400;
+  font-size: 14.5px;
+  border-top: 0;
+  padding-top: 0;
+}
+.tally tbody th {
+  font-weight: 600;
+}
+.tally th span,
+.tally td span {
+  display: block;
+  color: var(--dim);
+  font-weight: 400;
+  font-size: 14px;
+}
+.tally td:nth-child(2) {
+  white-space: nowrap;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+.tally tfoot th,
+.tally tfoot td {
+  border-top: 1px solid var(--ink);
+  font-weight: 700;
+  color: var(--accent);
+}
+@media (max-width: 700px) {
+  .tally {
+    font-size: 14.5px;
+  }
+  .tally th,
+  .tally td {
+    padding: 10px 6px;
+  }
+}
+
+.tally + p {
+  margin-top: 22px;
 }
 .case p.next {
   max-width: none;
@@ -949,8 +1036,7 @@ pre .a {
   .hero {
     min-height: calc(100svh - 54px);
   }
-  .hero .in,
-  .app {
+  .hero .in {
     grid-template-columns: minmax(0, 1fr);
     gap: 32px;
   }
@@ -992,16 +1078,6 @@ pre .a {
   }
   .flow li + li::before {
     left: -19px;
-  }
-  .scope {
-    grid-template-columns: minmax(0, 1fr);
-    gap: 0;
-  }
-  .scope dd {
-    margin-bottom: 12px;
-  }
-  .scope dd:last-child {
-    margin: 0;
   }
   .card {
     padding: 22px 20px;

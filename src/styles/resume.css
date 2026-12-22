@@ -36,8 +36,31 @@
   font-weight: 400;
   color: var(--dim);
 }
-.doc .top-line {
-  font-size: 16.5px;
+.tool-list {
+  display: grid;
+  grid-template-columns: 92px minmax(0, 1fr);
+  gap: 10px 18px;
+  margin-top: 16px;
+  font-size: 15.5px;
+  line-height: 1.6;
+}
+.tool-list dt {
+  font-weight: 700;
+}
+.tool-list dd {
+  color: var(--dim);
+}
+@media screen and (max-width: 700px) {
+  .tool-list {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+  }
+  .tool-list dd {
+    margin-bottom: 12px;
+  }
+  .tool-list dd:last-child {
+    margin: 0;
+  }
 }
 .doc .print[hidden] {
   display: none;
@@ -113,8 +136,12 @@
   .doc .job h3 span {
     font-size: 9.5pt;
   }
-  .doc .top-line {
+  .doc .job .desc {
+    margin-top: 1pt;
     font-size: 10pt;
+  }
+  .tools b {
+    margin-right: 6pt;
   }
   .job h4 {
     margin-top: 6pt;
@@ -124,7 +151,7 @@
     font-size: 9.5pt;
   }
   .resume .dots,
-  .doc .job h4 + .dots {
+  .doc .job .desc + .dots {
     gap: 2pt;
     margin-top: 3pt;
   }
@@ -139,13 +166,13 @@
     top: 0;
     left: 1pt;
   }
-  .doc .scope {
+  .doc .tool-list {
     gap: 2pt 12pt;
     margin-top: 5pt;
     font-size: 9.5pt;
     grid-template-columns: 72pt minmax(0, 1fr);
   }
-  .doc .scope dd {
+  .doc .tool-list dd {
     margin: 0;
   }
   .tools {
@@ -156,6 +183,7 @@
     display: inline;
     margin-left: 12px;
   }
+  .portfolio-links,
   .resume .dots li {
     break-inside: avoid;
   }

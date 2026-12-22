@@ -1,16 +1,96 @@
-import { expect } from '@playwright/test';
-import { PortfolioPage, stories } from './portfolio';
+import { expect, type Locator } from '@playwright/test';
+import { accent, PortfolioPage, stories } from './portfolio';
 
 export const screens = ['intro', 'cases', 'career', 'way', 'projects', 'contact'];
 export const cardNames = [...stories.map(({ short }) => short), '다른 사례'];
 export const companies = [
-  { name: 'GC메디아이', work: 'Playwright 테스트 911개를 서버별 사본 없이' },
+  {
+    name: 'GC메디아이',
+    work: 'Playwright 웹 자동화 테스트 911개',
+    projects: [
+      {
+        name: 'UNOCARE CRM',
+        period: '2025.01 – 2026.10',
+        description:
+          '병원용 CRM 서비스. 웹, 모바일 웹, 앱, 어드민의 유일한 QA로 테스트부터 배포 확인까지 담당',
+        tasks: [
+          /Playwright.*911개.*통계/,
+          /Appium.*Galaxy Tab/,
+          /API 응답.*차단/,
+          /k6.*3,000개.*1,000건/,
+          /핫픽스.*야간.*CS팀/,
+          /Sentry.*소스/,
+          /CTI.*통신 3사/,
+          /Jira.*Slack/,
+        ],
+      },
+    ],
+    tools: 'Playwright, Selenium IDE, Appium, Postman, k6, Sentry, Jira, Slack',
+  },
   {
     name: '파인테크소프트',
-    work: '필리핀 구인구직 플랫폼 LAHAT Jobs와 동물병원 예약 플랫폼 Zootopia를 테스트했습니다.',
+    work: '필리핀 구인구직 플랫폼',
+    projects: [
+      {
+        name: 'LAHAT Jobs',
+        period: '2023.08 – 2024.05',
+        description: '필리핀 구인구직 플랫폼',
+        tasks: [/앱의 모든 기능과 UI/, /전체 테스트 시나리오/, /Selenium IDE.*모바일 웹/],
+      },
+      {
+        name: 'Zootopia',
+        period: '2023.10 – 2024.05',
+        description: '필리핀 동물병원 예약 플랫폼',
+        tasks: [/모바일 웹, PC 웹/, /Selenium IDE로 자동화 시나리오 작성/, /Jira로 이슈/],
+      },
+    ],
+    tools: 'Selenium IDE, Jira, Microsoft Teams',
   },
-  { name: '케이씨에이', work: 'ATAM 자동화 시나리오' },
+  {
+    name: '케이씨에이',
+    work: 'ATAM 자동화 시나리오',
+    projects: [
+      {
+        name: 'KB국민카드 QA',
+        period: '2021.01 – 2022.09',
+        description: 'KB국민카드 SI 프로젝트. 카드·결제 앱 QA',
+        tasks: [
+          /KB Pay.*Liiv Mate/,
+          /ATAM 자동화 시나리오/,
+          /Grafana.*Liiv Mate.*실행·실패.*실패 사유.*DB 쿼리.*대시보드/,
+        ],
+      },
+      {
+        name: '휴대폰 메시지 채널 구축',
+        period: '2020.09 – 2020.12',
+        description: 'KB국민카드 앱의 알림 메시지 채널 구축',
+        tasks: [
+          /알림 기능 개발/,
+          /알림이 제대로 도착.*자동화 시나리오 작성과 유지보수/,
+          /전체 테스트 케이스/,
+        ],
+      },
+    ],
+    tools: 'ATAM, Grafana, Jira, Redmine, Orchestra',
+  },
 ];
+
+export async function expectJobDetails(panel: Locator, index: number, color = accent) {
+  const { projects, tools } = companies[index];
+  await expect(panel.locator(':scope > p:not(.desc, .tools)')).toHaveCount(0);
+  await expect(panel.locator('h4')).toHaveCount(projects.length);
+  await expect(panel.locator('h4 + .desc')).toHaveText(projects.map((p) => p.description));
+  await expect(panel.locator('.desc + ul')).toHaveCount(projects.length);
+  for (const [i, project] of projects.entries()) {
+    const heading = panel.locator('h4').nth(i);
+    await expect(heading).toContainText(project.name);
+    await expect(heading.locator('span')).toHaveText(project.period);
+    await expect(heading).toHaveCSS('color', color);
+    await expect(panel.locator('ul').nth(i).locator('li')).toHaveText(project.tasks);
+  }
+  await expect(panel.locator('.tools b')).toHaveText('사용한 도구');
+  await expect(panel.locator('.tools')).toContainText(tools);
+}
 
 export class HomePage extends PortfolioPage {
   get slides() {
@@ -86,8 +166,17 @@ export class HomePage extends PortfolioPage {
       await this.expectCard(index);
       const card = this.cards.nth(index);
       await expect(card).toContainText(`대표 사례 ${index + 1}/${stories.length}`);
-      await expect(card.getByRole('heading', { name: story.heading, exact: true })).toBeVisible();
-      await expect(card.locator('.lead')).toHaveText(/\S/);
+      const heading = card.getByRole('heading', { name: story.heading, exact: true });
+      await expect(heading).toHaveCount(1);
+      await expect(heading).toHaveCSS('clip-path', 'inset(50%)');
+      await expect(heading).toHaveCSS('width', '1px');
+      await expect(card).toHaveAccessibleName(story.short);
+      await expect(card.getByRole('link')).toHaveAccessibleName('자세히 보기 ' + story.heading);
+      await expect(card.locator('.sit-label')).toBeVisible();
+      await expect(card.locator('.sit-label')).toHaveText('상황');
+      await expect(card.locator('.sit-label')).toHaveCSS('color', accent);
+      await expect(card.locator('.sit')).toBeVisible();
+      await expect(card.locator('.sit')).toHaveText(story.situation);
       await expect(card.locator('.own dt')).toHaveText('맡은 일');
       await expect(card.locator('.own dd')).toHaveText(/\S/);
       await expect(card.locator('.sl-main .small')).toHaveText(/\S/);
@@ -110,6 +199,9 @@ export class HomePage extends PortfolioPage {
       '같은 목록을 두 번씩 불러오던 조회 화면',
     ]);
     await expect(others.getByRole('link')).toHaveCount(0);
+    for (const title of await others.locator('li h3').all()) {
+      await expect(title).toHaveCSS('color', accent);
+    }
     const hotfix = others.getByRole('listitem').first();
     await expect(hotfix.locator('p')).toHaveText([
       /먼저 재현.*로그를 보며 DB.*같은 가격과 조건.*브라우저/,

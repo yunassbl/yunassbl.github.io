@@ -5,7 +5,7 @@ interface CaseContent {
   title: string;
   short: string;
   description: string;
-  summary: string;
+  cardSituation: string;
   tag: string;
   role: string;
   environment: string;

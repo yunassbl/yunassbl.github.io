@@ -1,6 +1,6 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import { HomePage } from './pages/home';
-import { PortfolioPage, stories } from './pages/portfolio';
+import { expectReleaseTable, PortfolioPage, stories } from './pages/portfolio';
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -24,6 +24,18 @@ for (const width of [320, 1440]) {
     await portfolio.verifyStrokeComparison();
   });
 }
+
+test('the release table fits a 320px screen and identifies each result', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 812 });
+  const portfolio = new PortfolioPage(page);
+  await portfolio.open(stories[0].path);
+  await expectReleaseTable(portfolio.main);
+  const width = await portfolio.main
+    .getByRole('table')
+    .evaluate((el) => el.getBoundingClientRect().right);
+  expect(width).toBeLessThanOrEqual(320);
+  await portfolio.verifyLayout();
+});
 
 for (const story of stories) {
   test(`${story.path} labels the code source and scrolls each sample by keyboard at 320px`, async ({

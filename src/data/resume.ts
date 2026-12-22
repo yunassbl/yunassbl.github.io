@@ -16,6 +16,7 @@ export const resume = {
   career: '경력',
   projects: '개인 프로젝트',
   achievements: [
+    '백엔드 API를 Flask에서 FastAPI로 옮기는 대규모 배포 전, 스테이징에서 하루 동안 자동화 약 570건을 혼자 다시 확인해 남은 회귀 0건',
     '조회 화면 14개의 검색 필터를 고정 데이터, 실제 요청과 대조해 화면에서만 선택되고 요청에서는 빠진 조건을 발견. 대규모 배포 전 하루에 445개를 실행해 최종 모두 통과',
     '매출 통계를 수납 내역으로 다시 계산해 비교. 청구액이 두 배로 나온 실패가 테스트 데이터 중복임을 가려내고, 통계 테스트 58개가 스테이징과 운영 서버에서 최종 모두 통과',
     '잘못된 조회 요청을 막는 API 17개를 테스트 111개로 검증',
@@ -26,13 +27,14 @@ export const resume = {
   tools: [
     ['웹 자동화', 'Playwright, Selenium IDE, ATAM'],
     ['앱 자동화', 'Appium, WebdriverIO'],
+    ['API 테스트', 'Postman'],
     ['부하 테스트', 'k6'],
     ['분석', 'Sentry, Chrome DevTools, Grafana'],
-    ['협업', 'Jira, Slack, Redmine, Orchestra'],
+    ['협업', 'Jira, Slack, Microsoft Teams, Redmine, Orchestra'],
     ['AI', 'Claude, Codex, MCP'],
   ],
   projectLines: [
-    `${featuredApp.title}: ${featuredApp.resume}. Flutter 자동 테스트 ${featuredApp.count} (${ui.upcoming})`,
+    `${featuredApp.title}: ${featuredApp.resume} (${ui.upcoming})`,
     ...projects
       .filter((project) => project.demo)
       .map((project) => `${project.title}: ${project.resume}`),

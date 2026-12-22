@@ -4,16 +4,10 @@ import { ui } from '../data/site';
 ---
 
 <div class="app">
-  <div>
-    <h3>
-      {app.title} <span class="tag">{ui.upcoming}</span>
-    </h3>
-    <p>{app.body}</p>
-  </div>
-  <div>
-    <b class="big">{app.count}</b>
-    <p>{app.result}</p>
-  </div>
+  <h3>
+    {app.title} <span class="tag">{ui.upcoming}</span>
+  </h3>
+  <p>{app.body}</p>
 </div>
 <ul class="rows">
   {projects.map((p) => (

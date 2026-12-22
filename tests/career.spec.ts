@@ -1,7 +1,20 @@
 import { expect, test } from '@playwright/test';
-import { HomePage } from './pages/home';
+import { HomePage, companies, expectJobDetails } from './pages/home';
 
 test.use({ reducedMotion: 'reduce' });
+
+test('each company lists the services, responsibilities and tools for its projects', async ({
+  page,
+}) => {
+  const home = new HomePage(page);
+  await home.open('/#career');
+  for (const index of companies.keys()) {
+    await home.company(index).click();
+    const panel = await home.panel(index);
+    await expect(panel).toBeVisible();
+    await expectJobDetails(panel, index);
+  }
+});
 
 test('desktop selection is exclusive, unchanged by hover, and keeps the same height', async ({
   page,

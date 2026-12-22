@@ -2,7 +2,7 @@
 title: 빠르게 쓰면 획이 점으로 바뀌던 필기
 short: 차트 필기
 description: 확대 제스처인지 판단하는 동안 첫 좌표가 버려지고 있었습니다. 터치를 시작한 순간부터 좌표를 처리하도록 구조를 바꿨습니다.
-summary: 웹에서 앱으로 옮긴 차트 필기 기능에서, 빠르게 쓴 짧은 획이 선으로 이어지지 않고 점으로 찍혔습니다.
+cardSituation: "웹에서 동작하던 차트 필기 기능을 React Native Skia 기반 앱으로 옮기던 중이었습니다. 빠르게 글씨를 쓰면 짧은 획이 선으로 이어지지 않고 점으로 찍혔습니다."
 tag: React Native Skia, Gesture Handler
 role: 문제 파악, AI를 활용한 코드 분석과 수정, 개발자와 함께 검증
 environment: 병원용 CRM 태블릿 앱

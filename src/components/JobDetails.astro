@@ -8,23 +8,13 @@ interface Props {
 const { job } = Astro.props;
 ---
 
-<p class="top-line">{job.summary}</p>
-{job.scope && (
-  <dl class="scope">
-    {job.scope.map((task) => (
-      <>
-        <dt>{task.title}</dt>
-        <dd>{task.body}</dd>
-      </>
-    ))}
-  </dl>
-)}
-{job.projects?.map((project) => (
+{job.projects.map((project) => (
   <>
     <h4>
       {project.name}
       <span>{project.period}</span>
     </h4>
+    <p class="desc">{project.description}</p>
     <ul class="dots">
       {project.tasks.map((task) => (
         <li>{task}</li>
@@ -32,9 +22,7 @@ const { job } = Astro.props;
     </ul>
   </>
 ))}
-{job.tools && (
-  <p class="tools">
-    <b>{ui.tools}</b>
-    {job.tools}
-  </p>
-)}
+<p class="tools">
+  <b>{ui.tools}</b>
+  {job.tools}
+</p>

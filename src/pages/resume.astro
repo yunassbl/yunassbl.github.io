@@ -38,29 +38,31 @@ import '../styles/resume.css';
           <JobDetails job={job} />
         </section>
       ))}
-      <h2>{ui.cases}</h2>
-      <ul class="dots">
-        {cases.map((item) => (
-          <li>
-            <a href={item.href}>{item.title}</a>
-          </li>
-        ))}
-      </ul>
-      <h2>{ui.tools}</h2>
-      <dl class="scope">
-        {resume.tools.map(([title, value]) => (
-          <>
-            <dt>{title}</dt>
-            <dd>{value}</dd>
-          </>
-        ))}
-      </dl>
-      <h2>{resume.projects}</h2>
-      <ul class="dots">
-        {resume.projectLines.map((line) => (
-          <li>{line}</li>
-        ))}
-      </ul>
+      <div class="portfolio-links">
+        <h2>{ui.cases}</h2>
+        <ul class="dots">
+          {cases.map((item) => (
+            <li>
+              <a href={item.href}>{item.title}</a>
+            </li>
+          ))}
+        </ul>
+        <h2>{ui.tools}</h2>
+        <dl class="tool-list">
+          {resume.tools.map(([title, value]) => (
+            <>
+              <dt>{title}</dt>
+              <dd>{value}</dd>
+            </>
+          ))}
+        </dl>
+        <h2>{resume.projects}</h2>
+        <ul class="dots">
+          {resume.projectLines.map((line) => (
+            <li>{line}</li>
+          ))}
+        </ul>
+      </div>
     </article>
   </main>
   <script>

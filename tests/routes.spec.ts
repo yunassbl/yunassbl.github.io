@@ -6,6 +6,11 @@ for (const path of routes) {
     const portfolio = new PortfolioPage(page);
     await portfolio.open(path);
     await portfolio.verifyPreview();
+    if (path === '/') {
+      const title = '김정연 | QA Engineer';
+      await expect(page).toHaveTitle(title);
+      await expect(page.locator('meta[property="og:title"]')).toHaveAttribute('content', title);
+    }
     if (path === '/cases/sales-stats/') {
       const lead = portfolio.main.locator('.lead');
       await expect(lead).toHaveText(/청구액이 두 배.*테스트 데이터 문제/);
@@ -56,7 +61,10 @@ test('the next link visits all five stories and returns to the first', async ({ 
   await portfolio.verifyStory(stories[0]);
   await page.getByRole('link', { name: '메인으로' }).click();
   await expect(page).toHaveURL('/#cases');
-  await expect(portfolio.main.getByRole('heading', { name: stories[0].heading })).toBeInViewport();
+  await expect(
+    portfolio.main.getByRole('tab', { name: stories[0].short, selected: true }),
+  ).toBeInViewport();
+  await expect(portfolio.main.getByRole('tabpanel').locator('.sit')).toBeInViewport();
 });
 
 test('the story menu lands on the selected article', async ({ page }) => {
@@ -91,6 +99,15 @@ for (const width of [320, 375, 768, 1440]) {
   });
 }
 
+test('main navigation and headings show section names without numbering', async ({ page }) => {
+  const home = new PortfolioPage(page);
+  await home.open('/');
+  const names = ['소개', '대표 사례', '경력', '일하는 방식', '개인 프로젝트', '연락처'];
+  await expect(home.navigation.getByRole('link')).toHaveText(names);
+  await expect(home.main.getByRole('heading', { level: 2 })).toHaveText(names.slice(1));
+  await expect(home.main.locator('section .in > .no')).toHaveCount(0);
+});
+
 test('home has the right destinations for every story and contact action', async ({ page }) => {
   const portfolio = new PortfolioPage(page);
   await portfolio.open('/');
@@ -110,14 +127,26 @@ test('home has the right destinations for every story and contact action', async
     'Just Admin',
     'Just Portfolio',
   ]);
+  const app = portfolio.main.locator('#projects .app');
+  await expect(app).not.toContainText('264개');
+  await expect(app.locator('p')).toHaveCount(1);
+  await expect(app.locator('p')).toHaveText(/^복약 알림과 기록 앱입니다/);
   const contact = portfolio.main.locator('#contact');
+  await expect(contact.locator('.in')).toHaveCSS('text-align', 'center');
+  const buttons = contact.locator('.pills a');
+  await expect(buttons).toHaveText(['GitHub', '경력기술서', '이 사이트의 코드와 테스트']);
+  expect(
+    await buttons.evaluateAll((links) => links.map((link) => link.getAttribute('href'))),
+  ).toEqual([
+    'https://github.com/yunassbl',
+    '/resume/',
+    'https://github.com/yunassbl/yunassbl.github.io',
+  ]);
+  await expect(contact.locator('.copy')).toHaveText('© 2026 김정연');
+  await expect(contact.locator('footer.run')).toContainText('이 사이트의 최근 테스트');
   await expect(contact.getByRole('link', { name: 'jjjyyun@gmail.com' })).toHaveAttribute(
     'href',
     'mailto:jjjyyun@gmail.com',
-  );
-  await expect(contact.getByRole('link', { name: 'GitHub' })).toHaveAttribute(
-    'href',
-    'https://github.com/yunassbl',
   );
 });
 

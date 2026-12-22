@@ -1,6 +1,6 @@
 import { expect } from '@playwright/test';
-import { companies } from './home';
-import { PortfolioPage, stories } from './portfolio';
+import { companies, expectJobDetails } from './home';
+import { accent, PortfolioPage, stories } from './portfolio';
 
 export class ResumePage extends PortfolioPage {
   get sidebar() {
@@ -23,7 +23,8 @@ export class ResumePage extends PortfolioPage {
     await expect(this.heading).toHaveText('김정연 경력기술서');
   }
 
-  async verifyContents() {
+  async verifyContents(color = accent) {
+    await expect(this.page).toHaveTitle('김정연 경력기술서');
     await expect(this.heading).toHaveText('김정연 경력기술서');
     await expect(this.main.getByRole('link', { name: 'jjjyyun@gmail.com' })).toHaveAttribute(
       'href',
@@ -37,7 +38,12 @@ export class ResumePage extends PortfolioPage {
       '사용한 도구',
       '개인 프로젝트',
     ]);
+    for (const heading of await this.main.getByRole('heading', { level: 2 }).all()) {
+      await expect(heading).toHaveCSS('color', color);
+      await expect(heading).toHaveCSS('border-top-width', '0px');
+    }
     await expect(this.achievements).toHaveText([
+      /^백엔드 API를 Flask에서 FastAPI로.*스테이징.*하루 동안.*약 570건.*혼자.*남은 회귀 0건/,
       /^조회 화면 14개의 검색 필터.*요청에서는 빠진 조건.*445개/,
       /^매출 통계.*청구액이 두 배.*테스트 데이터 중복.*58개/,
       /^잘못된 조회 요청을 막는 API/,
@@ -54,16 +60,34 @@ export class ResumePage extends PortfolioPage {
       const job = jobs.nth(index);
       await expect(job.getByRole('heading', { level: 3 })).toContainText(name);
       await expect(job.getByText(work)).toBeVisible();
+      await expectJobDetails(job, index, color);
     }
     const links = this.main.locator('a[href^="/cases/"]');
     await expect(links).toHaveText(stories.map((story) => story.heading));
     for (const [index, story] of stories.entries()) {
       await expect(links.nth(index)).toHaveAttribute('href', story.path);
     }
-    await expect(this.main.getByText('Playwright, Selenium IDE, ATAM')).toBeVisible();
+    await expect(this.main.locator('dt')).toHaveText([
+      '웹 자동화',
+      '앱 자동화',
+      'API 테스트',
+      '부하 테스트',
+      '분석',
+      '협업',
+      'AI',
+    ]);
+    await expect(this.main.locator('dd')).toHaveText([
+      'Playwright, Selenium IDE, ATAM',
+      'Appium, WebdriverIO',
+      'Postman',
+      'k6',
+      'Sentry, Chrome DevTools, Grafana',
+      'Jira, Slack, Microsoft Teams, Redmine, Orchestra',
+      'Claude, Codex, MCP',
+    ]);
     const projects = this.main.locator('.dots').last().locator('li');
     await expect(projects).toHaveText([
-      '그냥 챙겨요: 복약 알림과 기록 앱. Flutter 자동 테스트 264개 (출시 준비 중)',
+      '그냥 챙겨요: 복약 알림과 기록 앱 (출시 준비 중)',
       'Just Admin: React 관리자 화면 템플릿 공개',
       'Just Portfolio: Flutter Web 포트폴리오 템플릿 공개',
     ]);
@@ -80,7 +104,12 @@ export class ResumePage extends PortfolioPage {
     await expect(this.printButton).toBeHidden();
     await expect(this.page.locator('body')).toHaveCSS('background-color', 'rgb(255, 255, 255)');
     await expect(this.main.getByText('yunassbl.github.io')).toBeVisible();
-    await this.verifyContents();
+    await this.verifyContents('rgb(179, 71, 0)');
+    const sizes = await this.main
+      .locator('.job .desc')
+      .evaluateAll((nodes) => nodes.map((n) => parseFloat(getComputedStyle(n).fontSize)));
+    expect(sizes).toHaveLength(5);
+    for (const size of sizes) expect(size).toBeCloseTo((10 * 96) / 72, 2);
     const bullets = await this.achievements.evaluateAll((items) =>
       items.map((item) => getComputedStyle(item, '::before').content),
     );

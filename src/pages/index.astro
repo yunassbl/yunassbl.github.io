@@ -1,6 +1,6 @@
 ---
 import Layout from '../layouts/Layout.astro';
-import { profile, sections, numberLabel } from '../data/site';
+import { profile, sections } from '../data/site';
 import { caseLabels } from '../data/cases';
 import Intro from '../components/Intro.astro';
 import CaseList from '../components/CaseList.astro';
@@ -14,9 +14,8 @@ const views = { intro: Intro, career: Career, way: Way, projects: Projects, cont
 
 <Layout title={profile.title} description={profile.intro.join(' ')}>
   <main id="main">
-    {sections.map((section, i) => {
-      const number = numberLabel(i + 1);
-      if (section.id === 'cases') return <CaseList number={number} label={section.label} />;
+    {sections.map((section) => {
+      if (section.id === 'cases') return <CaseList label={section.label} />;
       const View = views[section.id];
       const intro = section.id === 'intro';
       return (
@@ -29,9 +28,6 @@ const views = { intro: Intro, career: Career, way: Way, projects: Projects, cont
           <div class="in">
             {!intro && (
               <>
-                <p class="no" aria-hidden="true">
-                  {number}
-                </p>
                 <h2 id={'h-' + section.id}>{section.label}</h2>
                 {'subtitle' in section && <p class="sub">{section.subtitle}</p>}
               </>

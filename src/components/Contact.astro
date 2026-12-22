@@ -10,20 +10,20 @@ import { profile, ui } from '../data/site';
 <a class="mail" href={'mailto:' + profile.email}>
   {profile.email}
 </a>
-<p class="links">
-  <a class="more" href={profile.github}>
-    {ui.github}
-  </a>
-  <a class="more" href="/resume/">
-    {ui.resume}
-  </a>
+<p class="pills">
+  <a href={profile.github}>{ui.github}</a>
+  <a href="/resume/">{ui.resume}</a>
+  <a href={profile.repository}>{ui.repository}</a>
 </p>
-<footer class="run">
-  <span>{ui.recent}</span>
-  <span data-pending>{ui.pending}</span>
-  <template id="result">
-    <b>{ui.passed}</b>
-    <time></time>
-    <a>{ui.report}</a>
-  </template>
-</footer>
+<div class="end">
+  <footer class="run">
+    <span>{ui.recent}</span>
+    <span data-pending>{ui.pending}</span>
+    <template id="result">
+      <b>{ui.passed}</b>
+      <time></time>
+      <a>{ui.report}</a>
+    </template>
+  </footer>
+  <p class="copy">© 2026 {profile.name}</p>
+</div>

@@ -5,20 +5,16 @@ import StrokeExample from './StrokeExample.astro';
 import '../styles/cards.css';
 
 interface Props {
-  number: string;
   label: string;
 }
-const { number, label } = Astro.props;
+const { label } = Astro.props;
 const tabs = [...cases.map((c) => c.short), ui.other];
 ---
 
 <section class="s cases" id="cases" data-k="cases" aria-labelledby="h-cases">
   <div class="in">
     <div class="deck-head">
-      <h2 id="h-cases">
-        <span aria-hidden="true">{number}</span>
-        {label}
-      </h2>
+      <h2 id="h-cases">{label}</h2>
       <div class="tabbar" role="tablist" aria-label={label}>
         {tabs.map((title, index) => (
           <button
@@ -50,8 +46,9 @@ const tabs = [...cases.map((c) => c.short), ui.other];
             <p class="kick">
               {label} {index + 1}/{cases.length}
             </p>
-            <h3>{c.title}</h3>
-            <p class="lead">{c.summary}</p>
+            <h3 class="vh">{c.title}</h3>
+            <p class="sit-label">{caseLabels.situation}</p>
+            <p class="sit">{c.cardSituation}</p>
             <dl class="own">
               <dt>{caseLabels.role}</dt>
               <dd>{c.role}</dd>

@@ -1,6 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { HomePage } from './pages/home';
-import { expectAccessible, stories } from './pages/portfolio';
+import { expectAccessible, expectReleaseTable, stories } from './pages/portfolio';
 
 // Keep the action trace and DOM snapshots without recording each scroll frame.
 test.use({
@@ -16,7 +16,7 @@ async function expectArticle(page: Page, index: number) {
   const sheet = dialog(page);
   await expect(sheet).toBeVisible();
   await expect(page).toHaveURL(story.path);
-  await expect(page).toHaveTitle(story.heading);
+  await expect(page).toHaveTitle(story.heading + ' | 김정연');
   await expect(sheet).toHaveAccessibleName(story.heading);
   await expect(sheet.getByRole('heading', { level: 1 })).toHaveText(story.heading);
   await expect(sheet.locator('.sheet-bar b')).toHaveText(
@@ -299,6 +299,30 @@ test.describe('case dialog', () => {
     await document;
     await expect(page.locator('main article.case h1')).toHaveText(stories[2].heading);
     await expect(page.locator('dialog')).toHaveCount(0);
+  });
+
+  test('the filter dialog includes the full release results', async ({ page }) => {
+    await openArticle(page);
+    await expectReleaseTable(dialog(page));
+  });
+
+  test('the open dialog keeps its actions and results readable after narrowing to 320px', async ({
+    page,
+  }) => {
+    await openArticle(page);
+    await page.setViewportSize({ width: 320, height: 812 });
+    const sheet = dialog(page);
+    const viewPage = sheet.getByRole('link', { name: '페이지로 보기' });
+    const close = sheet.getByRole('button', { name: '닫기' });
+    await expect(viewPage).toBeInViewport();
+    await expect(close).toBeInViewport();
+    // An overflowing link can cover the close button without widening the dialog itself.
+    expect(await viewPage.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    await sheet.getByRole('table').scrollIntoViewIfNeeded();
+    const body = sheet.locator('.sheet-body');
+    expect(await body.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
+    await close.click();
+    await expect(sheet).toHaveCount(0);
   });
 
   test('the open dialog has no serious or critical axe violations', async ({ page }) => {

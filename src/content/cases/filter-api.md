@@ -2,7 +2,7 @@
 title: 화면과 API를 함께 대조한 검색 필터 검증
 short: 검색 필터
 description: 필터가 화면에 보이는 것만으로는 제대로 동작한다고 볼 수 없었습니다. 결과를 아는 데이터를 만들어 비교하고, 실제 요청과 서버 값까지 대조했습니다.
-summary: 병원 직원이 쓰는 조회 화면 14개에서, 검색 조건을 걸었을 때 정확한 데이터가 나오는지 확인했습니다.
+cardSituation: "병원 직원은 부서, 담당 의사, 시술 같은 조건으로 환자 기록을 찾습니다. 조건 하나가 잘못 적용되면 있어야 할 기록이 빠지거나 다른 기록이 섞이는데, 이런 조회 화면이 14개였습니다."
 tag: Playwright, 실행 기록(trace) 분석, API 재조회
 role: 시나리오 설계, 테스트 데이터 준비, 결과 대조와 판정. 테스트 코드는 Codex와 작성
 environment: 병원용 CRM 웹
@@ -79,7 +79,24 @@ await form.submit();
 <span class="c">// 등록된 목록에 같은 값이 나오는지 확인</span>
 await expect(list.cell(doctor)).toBeVisible();</code></pre>
 
-대규모 배포를 앞두고 이 테스트 445개를 하루에 돌렸습니다. 실패한 테스트의 원인을 정리한 뒤 최종적으로 모두 통과했습니다.
+## 대규모 배포 전, 하루 동안 다시 확인한 것
+
+백엔드 API를 Flask에서 FastAPI로 옮기는 대규모 배포였습니다. 화면과 기능이 서로 연결돼 있어 일부 메뉴만 골라 확인할 수 없었습니다. 그래서 개발·테스트 서버에서 만든 자동화를, 실제 데이터가 옮겨진 스테이징 서버에서 하루 동안 다시 돌렸습니다. QA는 저 혼자였습니다.
+
+<table class="tally">
+  <thead><tr><th scope="col">확인한 영역</th><th scope="col">실행</th><th scope="col">결과</th></tr></thead>
+  <tbody>
+    <tr><th scope="row">조회 필터 회귀 <span>조회 화면 14개</span></th><td>445</td><td>모두 통과</td></tr>
+    <tr><th scope="row">기간별 조회 권한 <span>화면 10개 × 기간 단위 4개</span></th><td>40</td><td>모두 통과</td></tr>
+    <tr><th scope="row">통계 교차 검증</th><td>58</td><td>모두 통과</td></tr>
+    <tr><th scope="row">엑셀 다운로드</th><td>22</td><td>모두 통과</td></tr>
+    <tr><th scope="row">통합차트 고정 필터 우선순위</th><td>4</td><td>3건 통과, 1건은 기준 데이터가 없어 제외</td></tr>
+    <tr><th scope="row">미사용·삭제 흐름 <span>설정값 생성부터 삭제까지</span></th><td>2회</td><td>모두 통과</td></tr>
+  </tbody>
+  <tfoot><tr><th scope="row">합계</th><td>약 570건</td><td>남은 회귀 0건 <span>다시 돌린 것까지 800건 이상</span></td></tr></tfoot>
+</table>
+
+실패가 나오면 바로 코드를 고치지 않고, 먼저 혼자 다시 돌려 재현되는지 봤습니다. 스테이징에는 실제 데이터가 옮겨져 있어서, 실패마다 데이터 문제인지 코드 문제인지 나눠서 처리했습니다.
 
 ## 없어진 값으로 저장한 필터
 

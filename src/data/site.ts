@@ -1,9 +1,10 @@
 export const profile = {
   name: '김정연',
   role: 'QA 엔지니어',
-  title: '김정연 QA 포트폴리오',
+  title: '김정연 | QA Engineer',
   email: 'jjjyyun@gmail.com',
   github: 'https://github.com/yunassbl',
+  repository: 'https://github.com/yunassbl/yunassbl.github.io',
   headline: ['원인은 코드에서 찾고,', '해결은 테스트로 증명합니다.'],
   intro: [
     'QA로 5년 일했고, 최근에는 병원용 CRM의 유일한 QA였습니다.',
@@ -47,6 +48,7 @@ export const ui = {
   cases: '대표 사례',
   contact: '연락처',
   github: 'GitHub',
+  repository: '이 사이트의 코드와 테스트',
   resume: '경력기술서',
   back: '메인으로',
   viewCases: '대표 사례 보기',

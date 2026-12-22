@@ -70,7 +70,7 @@ const nav = currentCase
                       data-label={item.label}
                       aria-current={item.current ? 'page' : undefined}
                     >
-                      <span>{numberLabel(i + 1)}</span>
+                      {currentCase && <span>{numberLabel(i + 1)}</span>}
                       {item.label}
                     </a>
                   </li>

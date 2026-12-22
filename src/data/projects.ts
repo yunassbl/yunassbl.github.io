@@ -2,8 +2,6 @@ export const featuredApp = {
   title: '그냥 챙겨요',
   body: '복약 알림과 기록 앱입니다. 자정을 넘긴 체크, 시간대 변경, 알림 권한 거부처럼 놓치기 쉬운 상황을 테스트로 정리했습니다.',
   resume: '복약 알림과 기록 앱',
-  count: '264개',
-  result: 'Flutter 자동 테스트, 마지막 실행 전부 통과',
 };
 
 export const projects = [
