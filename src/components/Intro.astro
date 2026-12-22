@@ -1,20 +1,20 @@
 ---
 import { profile, ui } from '../data/site';
+import { career } from '../data/career';
+
+const { brief } = profile;
+const latest = career[0];
 ---
 
 <div>
   <h1>{profile.name}</h1>
   <p class="role">{profile.role}</p>
-  <p class="say">
-    {profile.headline[0]}
-    <br />
-    {profile.headline[1]}
-  </p>
-  <p class="lead">
-    {profile.intro[0]}
-    <br />
-    {profile.intro[1]}
-  </p>
+  <p class="say">{profile.headline}</p>
+  <div class="intro">
+    {profile.biography.map((paragraph) => (
+      <p>{paragraph.map((part) => (typeof part === 'string' ? part : <b>{part.bold}</b>))}</p>
+    ))}
+  </div>
   <div class="btns">
     <a class="btn main" href="#cases">
       {ui.viewCases}
@@ -24,18 +24,29 @@ import { profile, ui } from '../data/site';
     </a>
   </div>
 </div>
-<dl>
-  {profile.facts.map((fact) => (
-    <>
-      <dt>{fact.label}</dt>
-      <dd>
-        {fact.lines.map((line, i) => (
-          <>
-            {i > 0 && <br />}
-            {line}
-          </>
-        ))}
-      </dd>
-    </>
-  ))}
-</dl>
+<aside class="brief" aria-label="요약">
+  <p class="fl">{brief.product}</p>
+  <p class="prod">
+    {latest.projects[0].name}
+    <span>{brief.description}</span>
+  </p>
+  <ul class="plat">
+    {brief.platforms.map((platform) => (
+      <li>{platform}</li>
+    ))}
+  </ul>
+  <p class="fl">{brief.company}</p>
+  <p class="co">
+    {latest.name}
+    <span>{latest.period}</span>
+  </p>
+  <p class="fl">{brief.toolLabel}</p>
+  <dl class="tl">
+    {brief.tools.map(([label, tools]) => (
+      <>
+        <dt>{label}</dt>
+        <dd>{tools}</dd>
+      </>
+    ))}
+  </dl>
+</aside>

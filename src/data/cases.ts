@@ -1,5 +1,5 @@
 import type { MarkdownInstance } from 'astro';
-import { appium, duplicateRequest, hotfix } from './site';
+import { appium, duplicateRequest, hotfix, ui } from './site';
 
 interface CaseContent {
   title: string;
@@ -11,7 +11,7 @@ interface CaseContent {
   environment: string;
   situationTitle?: string;
   situation: string;
-  facts: [string, string][];
+  facts: [value: string, label: string, detail: string][];
   story: [string, string][];
 }
 
@@ -21,9 +21,10 @@ const articles = import.meta.glob<MarkdownInstance<CaseContent>>('../content/cas
 
 const order = ['filter-api', 'sales-stats', 'pen-stroke', 'one-suite', 'camera-state'];
 
-export const cases = order.map((slug) => {
+export const cases = order.map((slug, index) => {
   const { frontmatter, Content } = articles[`../content/cases/${slug}.md`];
-  return { ...frontmatter, slug, href: `/cases/${slug}/`, Content };
+  const numberLabel = `${ui.cases} ${index + 1}`;
+  return { ...frontmatter, slug, numberLabel, href: `/cases/${slug}/`, Content };
 });
 export const others = [hotfix, appium, duplicateRequest];
 

@@ -1,0 +1,39 @@
+---
+import { skills } from '../data/skills';
+---
+
+<div class="pick">
+  {skills.map((skill, i) => (
+    <>
+      <h3>
+        <button type="button" disabled aria-expanded="true" aria-controls={'skills-' + (i + 1)}>
+          <b>{skill.name}</b>
+          <small>{skill.summary}</small>
+        </button>
+      </h3>
+      <div class="card" id={'skills-' + (i + 1)}>
+        <p class="desc">{skill.description}</p>
+        <ul class="dots">
+          {skill.tasks.map((task) => (
+            <li>{task}</li>
+          ))}
+        </ul>
+        <p class="gl">얻은 것</p>
+        <ul class="gain">
+          {skill.gains.map((gain) => (
+            <li>
+              {typeof gain === 'string' ? (
+                gain
+              ) : (
+                <>
+                  {gain.text}
+                  <span class="nw">{gain.value}</span>
+                </>
+              )}
+            </li>
+          ))}
+        </ul>
+      </div>
+    </>
+  ))}
+</div>

@@ -13,8 +13,9 @@ const desktop = matchMedia(`(min-width: ${desktopWidth}px)`);
 const reduced = matchMedia('(prefers-reduced-motion: reduce)');
 
 // 넓은 화면에서는 카드들이 한 칸을 공유해 가장 긴 카드의 높이를 유지한다.
-function setupCareer(picker: HTMLElement) {
+function setupPicker(picker: HTMLElement) {
   const buttons = Array.from(picker.querySelectorAll<HTMLButtonElement>('button[aria-controls]'));
+  picker.style.setProperty('--items', String(buttons.length));
   const expanded = (button: HTMLButtonElement) => button.getAttribute('aria-expanded') === 'true';
 
   function setExpanded(button: HTMLButtonElement, open: boolean) {
@@ -43,7 +44,7 @@ function setupCareer(picker: HTMLElement) {
   });
 }
 
-document.querySelectorAll<HTMLElement>('.pick').forEach(setupCareer);
+document.querySelectorAll<HTMLElement>('.pick').forEach(setupPicker);
 screens[0].classList.add('seen');
 const reveal = new IntersectionObserver(
   (entries) => {

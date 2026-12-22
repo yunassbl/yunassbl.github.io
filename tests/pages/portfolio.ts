@@ -11,7 +11,11 @@ export const stories = [
     path: '/cases/filter-api/',
     short: '검색 필터',
     situation: /병원 직원.*담당 의사.*조회 화면이 14개/,
-    facts: ['14개', '445개', '111개'],
+    facts: [
+      ['14개', '조회 화면', /검색 조건.*미리 만든 데이터/],
+      ['445번', '배포 전 하루 실행', /다시 돌린 검색 필터.*모두 통과/],
+      ['111개', 'API 테스트', /API 17개.*막힐 요청과 통과할 요청/],
+    ] as const,
     heading: '화면과 API를 함께 대조한 검색 필터 검증',
     sections: [
       '상황',
@@ -30,7 +34,11 @@ export const stories = [
     path: '/cases/sales-stats/',
     short: '매출 통계',
     situation: /병원은 통계 화면.*할인.*한 화면/,
-    facts: ['58개', '2배', '4가지'],
+    facts: [
+      ['58개', '통계 테스트', /다시 계산.*스테이징과 운영 서버/],
+      ['2배', '실패 원인', /청구액.*테스트 데이터 중복/],
+      ['4가지', '결제 수단', /수납액에서 환불액/],
+    ] as const,
     heading: '매출 통계를 수납 내역으로 다시 계산한 검증',
     sections: ['상황', '기준 정하기', '대조한 방법', '실패 원인 나누기', '결과'],
     blocks: 3,
@@ -41,7 +49,11 @@ export const stories = [
     path: '/cases/pen-stroke/',
     short: '차트 필기',
     situation: /React Native Skia.*짧은 획.*점으로/,
-    facts: ['2가지', '직접 수정', 'iOS · Android'],
+    facts: [
+      ['2가지', '고친 문제', /짧은 획.*어긋나던 위치/],
+      ['직접 수정', 'AI로 분석', /터치.*코드를 고침/],
+      ['iOS · Android', '실기기 확인', /두 기기.*필기, 이동, 확대/],
+    ] as const,
     heading: '빠르게 쓰면 획이 점으로 바뀌던 필기',
     sections: ['상황', '원인', '한 일', '확대하면 엉뚱한 곳으로 가던 문제', '확인', '결과'],
     blocks: 2,
@@ -52,7 +64,11 @@ export const stories = [
     path: '/cases/one-suite/',
     short: '자동화 구조',
     situation: /테스트, 스테이징, 운영.*세 곳/,
-    facts: ['32개 × 3', '49 → 156개', '4곳'],
+    facts: [
+      ['32개 × 3', '같은 시나리오', /서버 세 곳.*세 벌/],
+      ['49 → 156개', '시나리오 파일', /파일 수.*서버별 사본 없음/],
+      ['4곳', '다시 쓰는 서버', /개발, 테스트, 스테이징, 운영/],
+    ] as const,
     heading: '서버마다 따로 짜던 테스트를 하나로 합친 자동화 구조',
     sections: ['처음 구조', '한계', '다시 설계', '서버마다 다른 부분 맞추기', '결과'],
     blocks: 2,
@@ -63,7 +79,11 @@ export const stories = [
     path: '/cases/camera-state/',
     short: '카메라',
     situation: /카메라로 한 번 촬영.*다른 차트/,
-    facts: ['3단계', '직접 수정', '병원 확인'],
+    facts: [
+      ['3단계', '카메라 상태', /열 수 있음, 여는 중, 복귀 대기/],
+      ['직접 수정', '수정 제안', /직접 고치겠다고 제안/],
+      ['병원 확인', '배포 뒤', /병원에서 문제없이/],
+    ] as const,
     heading: '다시 열리지 않던 카메라',
     sections: ['배경', '문제', '원인', '직접 수정하겠다고 제안', '수정', '확인과 배포', '결과'],
     blocks: 1,
@@ -74,9 +94,45 @@ export const stories = [
 
 export const accent = 'rgb(255, 138, 61)';
 
+export async function expectCaseHeading(heading: Locator, index: number) {
+  const label = `대표 사례 ${index + 1}`;
+  await expect(heading).toBeVisible();
+  await expect(heading).toHaveCSS('color', accent);
+  await expect(heading).toHaveAccessibleName(new RegExp(`^${label}.*${stories[index].heading}$`));
+  const fullTitle = heading.locator('.vh');
+  await expect(fullTitle).toContainText(stories[index].heading);
+  await expect(fullTitle).toHaveCSS('clip-path', 'inset(50%)');
+  const visible = await heading.evaluate((el) => {
+    const copy = el.cloneNode(true) as HTMLElement;
+    copy.querySelector('.vh')!.remove();
+    return copy.textContent?.trim();
+  });
+  expect(visible).toBe(label);
+}
+
+export async function expectApiTable(article: Locator) {
+  const table = article.getByRole('table').nth(1);
+  await expect(table).toBeVisible();
+  await expect(table.locator('thead th[scope="col"]')).toHaveText(['보낸 요청', '기대한 결과']);
+  await expect(table.locator('tbody tr')).toHaveCount(5);
+  await expect(table.locator('tbody th[scope="row"]')).toHaveText([
+    '조건을 제대로 채운 요청',
+    '필수 조회 조건이 빠진 요청',
+    '한 번에 가져갈 수 있는 개수를 넘긴 요청',
+    /허용 개수와 딱 같은 요청.*막는 기준의 바로 그 값/,
+    '허용되지 않은 정렬 기준을 넣은 요청',
+  ]);
+  await expect(table.locator('tbody td')).toHaveText(['통과', '막힘', '막힘', '통과', '막힘']);
+  await expect(article.getByText(/API 17개에 요청을 직접.*통과해야 할 요청/)).toBeVisible();
+  await expect(
+    article.getByText(/막혀야 할 요청 20개가 통과.*배포한 뒤.*111개 모두/),
+  ).toBeVisible();
+}
+
 export async function expectReleaseTable(article: Locator) {
   await expect(article.getByRole('heading', { level: 2 })).toHaveText(stories[0].sections);
-  const table = article.getByRole('table');
+  await expect(article.getByRole('table')).toHaveCount(2);
+  const table = article.getByRole('table').first();
   await expect(table).toBeVisible();
   await expect(table.locator('thead th[scope="col"]')).toHaveText(['확인한 영역', '실행', '결과']);
   await expect(table.locator('tbody th[scope="row"]')).toHaveText([
@@ -179,23 +235,30 @@ export class PortfolioPage {
 
   async verifyStory({ path, heading, sections }: (typeof stories)[number]) {
     await expect(this.page).toHaveURL(path);
-    await expect(this.heading).toHaveText(heading);
+    const index = stories.findIndex((story) => story.path === path);
+    await expectCaseHeading(this.heading, index);
     await expect(this.page).toHaveTitle(heading + ' | 김정연');
-    await expect(this.page.locator('.side nav li a span')).toHaveText([
-      '01',
-      '02',
-      '03',
-      '04',
-      '05',
-    ]);
+    await expect(this.page.locator('meta[property="og:title"]')).toHaveAttribute(
+      'content',
+      heading + ' | 김정연',
+    );
+    const items = this.page.locator('.side nav li a');
+    await expect(items.locator('span')).toHaveText(stories.map((_, i) => `대표 사례 ${i + 1}`));
+    await expect(items.locator('small')).toHaveText(stories.map((s) => s.short));
     // The article menu is hidden on phones, but the static markup still marks its current link.
     const active = this.page
       .getByRole('navigation', { includeHidden: true })
       .locator('a[aria-current]');
     await expect(active).toHaveAttribute('href', path);
     await expect(active).toHaveAttribute('aria-current', 'page');
+    await expect(active).toHaveCSS('color', accent);
     await expect(this.main.getByRole('heading', { level: 2 })).toHaveText(sections);
-    await expect(this.main.locator('.next a')).toBeVisible();
+    const next = (index + 1) % stories.length;
+    const link = this.main.locator('.next a');
+    await expect(link).toBeVisible();
+    await expect(link).toHaveAttribute('href', stories[next].path);
+    await expect(link).toHaveText(`대표 사례 ${next + 1}`);
+    await expect(this.main.locator('.next .nx')).toHaveText(stories[next].short);
   }
 
   async verifyStrokeComparison() {

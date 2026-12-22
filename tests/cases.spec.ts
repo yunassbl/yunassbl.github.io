@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { HomePage } from './pages/home';
-import { expectReleaseTable, PortfolioPage, stories } from './pages/portfolio';
+import { expectApiTable, expectReleaseTable, PortfolioPage, stories } from './pages/portfolio';
 
 test.use({ reducedMotion: 'reduce' });
 
@@ -25,17 +25,45 @@ for (const width of [320, 1440]) {
   });
 }
 
-test('the release table fits a 320px screen and identifies each result', async ({ page }) => {
+test('release and API tables identify every result and fit a 320px screen', async ({ page }) => {
   await page.setViewportSize({ width: 320, height: 812 });
   const portfolio = new PortfolioPage(page);
   await portfolio.open(stories[0].path);
   await expectReleaseTable(portfolio.main);
-  const width = await portfolio.main
-    .getByRole('table')
-    .evaluate((el) => el.getBoundingClientRect().right);
-  expect(width).toBeLessThanOrEqual(320);
+  await expectApiTable(portfolio.main);
+  for (const table of await portfolio.main.getByRole('table').all()) {
+    expect(await table.evaluate((el) => el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
+  }
   await portfolio.verifyLayout();
 });
+
+for (const [width, height] of [
+  [1440, 900],
+  [1280, 700],
+  [375, 812],
+]) {
+  test(`each situation uses the same typography as the supporting details at ${width}px`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height });
+    const home = new HomePage(page);
+    await home.open('/#cases');
+    for (const index of stories.keys()) {
+      if (width >= 1000) await home.tabs.nth(index).click();
+      const card = home.cards.nth(index);
+      await expect(card.locator('.sit')).toBeVisible();
+      const [situation, ...details] = await card.locator('.sit, .story dd').evaluateAll((nodes) =>
+        nodes.map((node) => {
+          const { fontSize, lineHeight, fontFamily, fontWeight } = getComputedStyle(node);
+          return { fontSize, lineHeight, fontFamily, fontWeight };
+        }),
+      );
+      expect(situation.fontSize).toBe('16px');
+      expect(parseFloat(situation.lineHeight)).toBeCloseTo(16 * 1.7);
+      expect(details).toEqual([situation, situation, situation]);
+    }
+  });
+}
 
 for (const story of stories) {
   test(`${story.path} labels the code source and scrolls each sample by keyboard at 320px`, async ({

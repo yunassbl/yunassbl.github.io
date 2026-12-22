@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { companies, HomePage, screens } from './pages/home';
+import { companies, HomePage } from './pages/home';
 import { expectAccessible, PortfolioPage, routes, stories } from './pages/portfolio';
 
 for (const path of routes) {
@@ -16,7 +16,7 @@ test('reduced motion disables smooth scrolling and reveal animations', async ({ 
   await home.start();
   await expect(page.locator('html')).toHaveCSS('scroll-behavior', 'auto');
   await home.selectSection('career');
-  await home.expectScreen(screens.indexOf('career'));
+  await home.expectScreen('career');
   await home.company(1).click();
   await home.expectCompanies(1);
   expect(await page.evaluate(() => document.getAnimations().length)).toBe(0);
@@ -36,7 +36,7 @@ test('the skip link and main call to action work with keyboard alone', async ({ 
   await expect(storiesLink).toBeFocused();
   await expect(storiesLink).toHaveCSS('outline-style', 'solid');
   await page.keyboard.press('Enter');
-  await home.expectScreen(1);
+  await home.expectScreen('cases');
   await home.expectCard(0);
 });
 

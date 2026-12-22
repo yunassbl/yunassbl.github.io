@@ -1,7 +1,8 @@
 import { expect, type Locator } from '@playwright/test';
 import { accent, PortfolioPage, stories } from './portfolio';
 
-export const screens = ['intro', 'cases', 'career', 'way', 'projects', 'contact'];
+export const screens = ['intro', 'skills', 'cases', 'career', 'projects', 'contact'] as const;
+type Screen = (typeof screens)[number];
 export const cardNames = [...stories.map(({ short }) => short), '다른 사례'];
 export const companies = [
   {
@@ -16,7 +17,7 @@ export const companies = [
         tasks: [
           /Playwright.*911개.*통계/,
           /Appium.*Galaxy Tab/,
-          /API 응답.*차단/,
+          /API 응답 상태와 값.*잘못된 조회 요청과 비정상 접근은 막히고 정상 요청은 통과/,
           /k6.*3,000개.*1,000건/,
           /핫픽스.*야간.*CS팀/,
           /Sentry.*소스/,
@@ -149,13 +150,13 @@ export class HomePage extends PortfolioPage {
     );
   }
 
-  async selectSection(id: string) {
+  async selectSection(id: Screen) {
     await this.navigation.locator(`a[href="#${id}"]`).click();
   }
 
   async openCases() {
     await this.open('/#cases');
-    await this.expectScreen(1);
+    await this.expectScreen('cases');
     await this.expectCard(0);
   }
 
@@ -204,7 +205,11 @@ export class HomePage extends PortfolioPage {
       await expect(card.locator('.own dd')).toHaveText(/\S/);
       await expect(card.locator('.sl-main .small')).toHaveText(/\S/);
       await expect(card.locator('.story dd')).toHaveCount(3);
-      await expect(card.locator('.nums b')).toHaveText(story.facts);
+      await expect(card.locator('.nums b')).toHaveText(story.facts.map(([value]) => value));
+      await expect(card.locator('.nums em')).toHaveText(story.facts.map(([, label]) => label));
+      await expect(card.locator('.nums span')).toHaveText(
+        story.facts.map(([, , explanation]) => explanation),
+      );
       await expect(card.getByRole('link')).toHaveAttribute('href', story.path);
     }
     const sales = this.cards.nth(1).locator('.story');
@@ -236,7 +241,8 @@ export class HomePage extends PortfolioPage {
     );
   }
 
-  async expectScreen(index: number) {
+  async expectScreen(screen: Screen | number) {
+    const index = typeof screen === 'number' ? screen : screens.indexOf(screen);
     const slide = this.slides.nth(index);
     await expect(this.current).toHaveAttribute('href', '#' + screens[index]);
     await expect

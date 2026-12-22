@@ -15,7 +15,12 @@ const home = !currentCase && !resume;
 const canonical = new URL(Astro.url.pathname, Astro.site);
 const preview = new URL('/preview.png', Astro.site);
 const nav = currentCase
-  ? cases.map((c) => ({ href: c.href, label: c.title, current: c.slug === currentCase }))
+  ? cases.map((c) => ({
+      href: c.href,
+      label: c.numberLabel,
+      short: c.short,
+      current: c.slug === currentCase,
+    }))
   : sections.map((s) => ({ href: '#' + s.id, label: s.label, current: false }));
 ---
 
@@ -63,15 +68,21 @@ const nav = currentCase
           {!resume && (
             <nav aria-label={currentCase ? ui.cases : ui.nav}>
               <ol>
-                {nav.map((item, i) => (
+                {nav.map((item) => (
                   <li>
                     <a
                       href={item.href}
                       data-label={item.label}
                       aria-current={item.current ? 'page' : undefined}
                     >
-                      {currentCase && <span>{numberLabel(i + 1)}</span>}
-                      {item.label}
+                      {'short' in item ? (
+                        <>
+                          <span>{item.label}</span>
+                          <small>{item.short}</small>
+                        </>
+                      ) : (
+                        item.label
+                      )}
                     </a>
                   </li>
                 ))}

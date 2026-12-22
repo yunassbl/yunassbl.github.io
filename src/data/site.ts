@@ -5,21 +5,49 @@ export const profile = {
   email: 'jjjyyun@gmail.com',
   github: 'https://github.com/yunassbl',
   repository: 'https://github.com/yunassbl/yunassbl.github.io',
-  headline: ['원인은 코드에서 찾고,', '해결은 테스트로 증명합니다.'],
+  headline: '원인은 코드에서 찾고, 해결은 테스트로 증명합니다.',
   intro: [
     'QA로 5년 일했고, 최근에는 병원용 CRM의 유일한 QA였습니다.',
     '검색 필터와 매출 통계 검증, API와 앱 테스트, 핫픽스 배포 확인을 직접 책임졌습니다.',
   ],
-  facts: [
-    { label: '맡은 제품', lines: ['병원용 CRM의 웹, 모바일 웹,', '앱, 어드민'] },
-    { label: '최근 회사', lines: ['GC메디아이', '2025.01 – 2026.10'] },
-    { label: '주로 쓰는 도구', lines: ['Playwright, Appium, k6, Sentry'] },
+  biography: [
+    [
+      'QA로 5년 일했습니다. 최근에는 GC메디아이에서 ',
+      { bold: '병원용 CRM의 유일한 QA' },
+      '로 웹, 모바일 웹, 앱, 어드민의 테스트부터 배포 확인까지 맡았습니다.',
+    ],
+    [
+      { bold: 'Playwright 웹 자동화 테스트 911개' },
+      '를 서버별 사본 없이 하나의 구조로 만들고, 화면에 보이는 값만 보지 않고 ',
+      { bold: '요청과 저장된 값, 통계 값까지' },
+      ' 맞춰봤습니다. 장애가 나면 Sentry와 로그로 발생 지점을 찾아 개발자와 함께 소스를 추적했습니다.',
+    ],
   ],
+  brief: {
+    product: '최근 맡은 제품',
+    description: '병원용 CRM',
+    platforms: ['웹', '모바일 웹', '앱', '어드민'],
+    company: '최근 회사',
+    toolLabel: '주로 쓰는 도구',
+    tools: [
+      ['자동화', 'Playwright, Appium'],
+      ['API·부하', 'Postman, k6'],
+      ['분석', 'Sentry, Chrome DevTools'],
+      ['협업', 'Jira, Slack'],
+      ['AI', 'Claude, Codex'],
+    ],
+  },
   contact: ['함께 일할 QA를 찾고 계신다면', '편하게 연락해 주세요.'],
 };
 
 export const sections = [
   { id: 'intro', label: '소개' },
+  {
+    id: 'skills',
+    label: '핵심 역량',
+    subtitle:
+      '무엇을 검증할지, 어떤 값이 맞는지, 실패가 버그인지는 직접 판단합니다. 기술을 선택하면 맡은 일과 그 일로 얻은 결과를 볼 수 있습니다.',
+  },
   { id: 'cases', label: '대표 사례' },
   {
     id: 'career',
@@ -27,15 +55,10 @@ export const sections = [
     subtitle: 'QA 경력은 모두 5년입니다. 회사를 선택하면 맡았던 일을 볼 수 있습니다.',
   },
   {
-    id: 'way',
-    label: '일하는 방식',
-    subtitle:
-      '무엇을 검증할지와 실패가 버그인지는 직접 판단합니다. AI는 그 사이의 작업을 돕습니다.',
-  },
-  {
     id: 'projects',
     label: '개인 프로젝트',
-    subtitle: '앱을 더 잘 테스트하려고 직접 만들어보기 시작했습니다.',
+    subtitle:
+      "문제를 전할 때 '안 돼요, 왜 그런지는 모르겠지만 파라미터가 이래요'에서 멈추지 않고 원인을 함께 좁히려면, 저도 어느 정도 개발을 알아야 한다고 생각했습니다. 그래서 웹과 앱을 직접 만들어 보기 시작했고, 여러 개인 프로젝트로 이어졌습니다.",
   },
   { id: 'contact', label: '연락처' },
 ] as const;

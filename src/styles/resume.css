@@ -21,6 +21,11 @@
 .doc h2 {
   margin-top: 48px;
 }
+.cases-list b {
+  color: var(--accent);
+  margin-right: 10px;
+  font-weight: 700;
+}
 .doc .job {
   margin-top: 24px;
   padding-top: 22px;

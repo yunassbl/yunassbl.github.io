@@ -64,6 +64,9 @@ export class ResumePage extends PortfolioPage {
       await expectJobDetails(job, index, view);
     }
     const links = this.main.locator('a[href^="/cases/"]');
+    const numbers = this.main.locator('.cases-list li b');
+    await expect(numbers).toHaveText(stories.map((_, index) => `대표 사례 ${index + 1}`));
+    await expect(numbers.first()).toHaveCSS('color', color);
     await expect(links).toHaveText(stories.map((story) => story.heading));
     for (const [index, story] of stories.entries()) {
       await expect(links.nth(index)).toHaveAttribute('href', story.path);
@@ -79,7 +82,7 @@ export class ResumePage extends PortfolioPage {
     ]);
     await expect(this.main.locator('dd')).toHaveText([
       'Playwright, Selenium IDE, ATAM',
-      'Appium, WebdriverIO',
+      'Appium, WebdriverIO, ATAM',
       'Playwright, Postman',
       'k6, Playwright',
       'Sentry, Chrome DevTools, Grafana',

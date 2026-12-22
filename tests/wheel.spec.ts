@@ -6,7 +6,7 @@ test('continuous wheel rotation advances at least three steps through sections a
 }) => {
   const home = new HomePage(page);
   await home.start();
-  await home.expectScreen(0);
+  await home.expectScreen('intro');
   await page.mouse.move(720, 450);
 
   // Exercise the real browser event path. Precise gesture timing is tested in wheel.unit.ts.
@@ -29,7 +29,7 @@ test('a decelerating swipe advances just one screen', async ({ page }) => {
   await page.emulateMedia({ reducedMotion: 'reduce' });
   const home = new HomePage(page);
   await home.start();
-  await home.expectScreen(0);
+  await home.expectScreen('intro');
   // Send one burst in the page so scheduling delays between processes cannot split it.
   const handled = await page.evaluate(() =>
     [120, 100, 80, 60, 45, 30, 20, 10, 5].map((deltaY) => {
@@ -39,10 +39,10 @@ test('a decelerating swipe advances just one screen', async ({ page }) => {
     }),
   );
   expect(handled).toEqual(Array(9).fill(true));
-  await home.expectScreen(1);
+  await home.expectScreen('skills');
   await home.expectCard(0);
   await page.waitForTimeout(500);
-  await home.expectScreen(1);
+  await home.expectScreen('skills');
   await home.expectCard(0);
 });
 
@@ -52,7 +52,7 @@ test('reversing a wheel movement during the transition returns to the first scre
   await page.emulateMedia({ reducedMotion: 'no-preference' });
   const home = new HomePage(page);
   await home.start();
-  await home.expectScreen(0);
+  await home.expectScreen('intro');
   await home.expectCard(0);
   await page.mouse.move(720, 450);
   // Reverse on the first moving frame. Waiting for a round trip to the test runner
@@ -73,8 +73,8 @@ test('reversing a wheel movement during the transition returns to the first scre
   await page.mouse.wheel(0, 100);
   await page.waitForFunction((movement) => movement.started, reversal);
   expect(await reversal.jsonValue()).toMatchObject({ handled: true });
-  await home.expectScreen(0);
+  await home.expectScreen('intro');
   await page.waitForTimeout(500);
-  await home.expectScreen(0);
+  await home.expectScreen('intro');
   await home.expectCard(0);
 });

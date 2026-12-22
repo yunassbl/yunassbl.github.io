@@ -1,6 +1,12 @@
 import { expect, test, type Page } from '@playwright/test';
 import { HomePage } from './pages/home';
-import { expectAccessible, expectReleaseTable, stories } from './pages/portfolio';
+import {
+  expectAccessible,
+  expectApiTable,
+  expectCaseHeading,
+  expectReleaseTable,
+  stories,
+} from './pages/portfolio';
 
 // Keep the action trace and DOM snapshots without recording each scroll frame.
 test.use({
@@ -17,12 +23,17 @@ async function expectArticle(page: Page, index: number) {
   await expect(sheet).toBeVisible();
   await expect(page).toHaveURL(story.path);
   await expect(page).toHaveTitle(story.heading + ' | 김정연');
-  await expect(sheet).toHaveAccessibleName(story.heading);
-  await expect(sheet.getByRole('heading', { level: 1 })).toHaveText(story.heading);
+  await expect(sheet).toHaveAccessibleName(
+    new RegExp(`^대표 사례 ${index + 1}\\s*: ${story.heading}$`),
+  );
+  await expectCaseHeading(sheet.getByRole('heading', { level: 1 }), index);
   await expect(sheet.locator('.sheet-bar b')).toHaveText(
     `대표 사례 ${index + 1}/${stories.length}`,
   );
   await expect(sheet.locator('.sheet-bar span')).toHaveText(story.short);
+  const next = (index + 1) % stories.length;
+  await expect(sheet.locator('.next a')).toHaveText(`대표 사례 ${next + 1}`);
+  await expect(sheet.locator('.next .nx')).toHaveText(stories[next].short);
   await expect(sheet.getByRole('link', { name: '페이지로 보기' })).toHaveAttribute(
     'href',
     story.path,
@@ -73,7 +84,7 @@ test.describe('case dialog', () => {
     await expect(page).toHaveURL('/#cases');
     await expect(page).toHaveTitle(homeTitle);
     await expect(entry(page)).toBeFocused();
-    await home.expectScreen(1);
+    await home.expectScreen('cases');
     await home.expectCard(0);
   });
 
@@ -105,9 +116,9 @@ test.describe('case dialog', () => {
   }) => {
     const home = new HomePage(page);
     await home.open('/#career');
-    await home.expectScreen(2);
+    await home.expectScreen('career');
     await home.singleWheel(-100);
-    await home.expectScreen(1);
+    await home.expectScreen('cases');
     await home.expectCard(5);
     await home.tabs.nth(3).click();
     await expect(page).toHaveURL('/#career');
@@ -117,7 +128,7 @@ test.describe('case dialog', () => {
     await expect(dialog(page)).toHaveCount(0);
     await expect(page).toHaveURL('/#career');
     await expect(entry(page)).toBeFocused();
-    await home.expectScreen(1);
+    await home.expectScreen('cases');
     await home.expectCard(3);
   });
 
@@ -150,24 +161,24 @@ test.describe('case dialog', () => {
   test('the page link opens the standalone article', async ({ page }) => {
     await openArticle(page);
     await dialog(page).getByRole('link', { name: '페이지로 보기' }).click();
-    await expect(page.locator('main article.case h1')).toHaveText(stories[0].heading);
+    await expectCaseHeading(page.locator('main article.case h1'), 0);
     await expect(page.locator('dialog')).toHaveCount(0);
   });
 
   test('reloading a shared address opens the standalone article', async ({ page }) => {
     await openArticle(page);
     await page.reload();
-    await expect(page.locator('main article.case h1')).toHaveText(stories[0].heading);
+    await expectCaseHeading(page.locator('main article.case h1'), 0);
     await expect(page.locator('dialog')).toHaveCount(0);
   });
 
   async function returnFromArticle(page: Page, index: number, homePath = '/#cases') {
-    await expect(page.locator('main article.case h1')).toHaveText(stories[index].heading);
+    await expectCaseHeading(page.locator('main article.case h1'), index);
     await expect(page.locator('dialog')).toHaveCount(0);
     await page.goBack();
     const home = new HomePage(page);
     await expect(home.cases).toBeVisible();
-    await home.expectScreen(1);
+    await home.expectScreen('cases');
     await home.expectCard(index);
     await expect(page).toHaveURL(homePath);
     await expect(dialog(page)).toHaveCount(0);
@@ -184,7 +195,7 @@ test.describe('case dialog', () => {
     await page.keyboard.press('Escape');
     await expect(page).toHaveURL('/#cases');
     await expect(entry(page)).toBeFocused();
-    await new HomePage(page).expectScreen(1);
+    await new HomePage(page).expectScreen('cases');
   });
 
   test('Back after reloading the first or next article restores the cases', async ({ page }) => {
@@ -196,9 +207,9 @@ test.describe('case dialog', () => {
     const home = new HomePage(page);
     await home.selectSection('career');
     await expect(page).toHaveURL('/#career');
-    await home.expectScreen(2);
+    await home.expectScreen('career');
     await home.singleWheel(-100);
-    await home.expectScreen(1);
+    await home.expectScreen('cases');
     await home.tabs.first().click();
     await entry(page).click();
     await expectArticle(page, 0);
@@ -238,7 +249,7 @@ test.describe('case dialog', () => {
       await expect(page).toHaveURL('/#cases');
       await expect(dialog(page)).toHaveCount(0);
       await expect(entry(page)).toBeFocused();
-      await home.expectScreen(1);
+      await home.expectScreen('cases');
     }
   });
 
@@ -251,7 +262,7 @@ test.describe('case dialog', () => {
     await dialog(page).getByRole('button', { name: '닫기' }).click();
     await expect(entry(page)).toBeFocused();
     await expect(page).toHaveURL('/#cases');
-    await new HomePage(page).expectScreen(1);
+    await new HomePage(page).expectScreen('cases');
   });
 
   test('arrow keys scroll the focused code sample inside a 1000px dialog layout', async ({
@@ -283,7 +294,7 @@ test.describe('case dialog', () => {
     });
     await new HomePage(page).openCases();
     await entry(page).click();
-    await expect(page.locator('main article.case h1')).toHaveText(stories[0].heading);
+    await expectCaseHeading(page.locator('main article.case h1'), 0);
     await expect(page).toHaveURL(stories[0].path);
     expect(requests).toEqual(['fetch', 'document']);
   });
@@ -297,13 +308,14 @@ test.describe('case dialog', () => {
     );
     await home.cards.nth(2).locator('.open-case').click();
     await document;
-    await expect(page.locator('main article.case h1')).toHaveText(stories[2].heading);
+    await expectCaseHeading(page.locator('main article.case h1'), 2);
     await expect(page.locator('dialog')).toHaveCount(0);
   });
 
   test('the filter dialog includes the full release results', async ({ page }) => {
     await openArticle(page);
     await expectReleaseTable(dialog(page));
+    await expectApiTable(dialog(page));
   });
 
   test('the open dialog keeps its actions and results readable after narrowing to 320px', async ({
@@ -318,7 +330,9 @@ test.describe('case dialog', () => {
     await expect(close).toBeInViewport();
     // An overflowing link can cover the close button without widening the dialog itself.
     expect(await viewPage.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
-    await sheet.getByRole('table').scrollIntoViewIfNeeded();
+    const tables = sheet.getByRole('table');
+    await expect(tables).toHaveCount(2);
+    for (const table of await tables.all()) await table.scrollIntoViewIfNeeded();
     const body = sheet.locator('.sheet-body');
     expect(await body.evaluate((el) => el.scrollWidth - el.clientWidth)).toBe(0);
     await close.click();

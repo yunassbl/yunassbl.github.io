@@ -27,7 +27,7 @@ test('each tab shows its own panel and keeps the deck at a fixed height', async 
     await expect(previous).toHaveAttribute('aria-disabled', String(index === 0));
     await expect(next).toHaveAttribute('aria-disabled', String(index === last));
     expect(await home.stage.evaluate((stage) => stage.getBoundingClientRect().height)).toBe(height);
-    await home.expectScreen(1);
+    await home.expectScreen('cases');
     await expect(page).toHaveURL('/#cases');
   }
 
@@ -71,7 +71,7 @@ test('keyboard navigation moves focus with the selected tab and respects both en
   await home.expectCard(1);
   await page.keyboard.press('ArrowLeft');
   await home.expectCard(0);
-  await home.expectScreen(1);
+  await home.expectScreen('cases');
 });
 
 test('a selected case has no serious or critical axe violations', async ({ page }) => {
@@ -100,7 +100,7 @@ test('horizontal wheel gestures belong to the card area where they start', async
   });
   expect(handled).toEqual([false, false]);
   await home.expectCard(0);
-  await home.expectScreen(1);
+  await home.expectScreen('cases');
 });
 
 test('horizontal wheel input on the deck changes the card without leaving the section', async ({
@@ -111,10 +111,10 @@ test('horizontal wheel input on the deck changes the card without leaving the se
   await home.stage.hover();
   await page.mouse.wheel(100, 0);
   await home.expectCard(1);
-  await home.expectScreen(1);
+  await home.expectScreen('cases');
   await page.mouse.wheel(-100, 0);
   await home.expectCard(0);
-  await home.expectScreen(1);
+  await home.expectScreen('cases');
 });
 
 const swipes: { name: string; inputs: [number, number][] }[] = [
@@ -177,7 +177,7 @@ for (const { name, inputs } of swipes) {
     }, inputs);
     expect(changes.filter((index) => index !== 2)).toEqual([3]);
     await home.expectCard(3);
-    await home.expectScreen(1);
+    await home.expectScreen('cases');
   });
 }
 

@@ -3,13 +3,19 @@ import Layout from '../layouts/Layout.astro';
 import { profile, sections } from '../data/site';
 import { caseLabels } from '../data/cases';
 import Intro from '../components/Intro.astro';
+import Skills from '../components/Skills.astro';
 import CaseList from '../components/CaseList.astro';
 import Career from '../components/Career.astro';
-import Way from '../components/Way.astro';
 import Projects from '../components/Projects.astro';
 import Contact from '../components/Contact.astro';
 
-const views = { intro: Intro, career: Career, way: Way, projects: Projects, contact: Contact };
+const views = {
+  intro: Intro,
+  skills: Skills,
+  career: Career,
+  projects: Projects,
+  contact: Contact,
+};
 ---
 
 <Layout title={profile.title} description={profile.intro.join(' ')}>

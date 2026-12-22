@@ -40,9 +40,10 @@ import '../styles/resume.css';
       ))}
       <div class="portfolio-links">
         <h2>{ui.cases}</h2>
-        <ul class="dots">
+        <ul class="dots cases-list">
           {cases.map((item) => (
             <li>
+              <b>{item.numberLabel}</b>
               <a href={item.href}>{item.title}</a>
             </li>
           ))}

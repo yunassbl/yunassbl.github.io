@@ -44,7 +44,7 @@ const tabs = [...cases.map((c) => c.short), ui.other];
         <article class="slide" id={'slide-' + (index + 1)} data-case={c.slug}>
           <div class="sl-main">
             <p class="kick">
-              {label} {index + 1}/{cases.length}
+              {c.numberLabel}/{cases.length}
             </p>
             <h3 class="vh">{c.title}</h3>
             <p class="sit-label">{caseLabels.situation}</p>
@@ -71,9 +71,10 @@ const tabs = [...cases.map((c) => c.short), ui.other];
             </dl>
           </div>
           <ul class="nums">
-            {c.facts.map(([value, detail]) => (
+            {c.facts.map(([value, name, detail]) => (
               <li>
                 <b>{value}</b>
+                <em>{name}</em>
                 <span>{detail}</span>
               </li>
             ))}
