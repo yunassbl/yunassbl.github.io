@@ -10,6 +10,54 @@ test('five featured stories precede the short cases', async ({ page }) => {
   await home.verifyCaseOrder();
 });
 
+for (const [width, height] of [
+  [1000, 900],
+  [1280, 700],
+]) {
+  test(`case metrics keep each value and label intact at ${width}×${height}`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    const home = new HomePage(page);
+    await home.open('/#cases');
+    for (const [index, story] of stories.entries()) {
+      await home.tabs.nth(index).click();
+      await home.expectCard(index);
+      const metrics = home.cards.nth(index).locator('.nums > li');
+      await expect(metrics).toHaveCount(3);
+      const issues = await metrics.evaluateAll((cells) => {
+        const problems: string[] = [];
+        for (const cell of cells) {
+          const bounds = cell.getBoundingClientRect();
+          const measure = (tag: 'b' | 'em') => {
+            const node = cell.querySelector(tag)!;
+            const range = document.createRange();
+            range.selectNodeContents(node);
+            const box = range.getBoundingClientRect();
+            // Glyph boxes may overlap across lines. Compare their centers, not their edges.
+            const centers = Array.from(range.getClientRects())
+              .filter((r) => r.width && r.height)
+              .map((r) => r.top + r.height / 2);
+            const lineHeight = parseFloat(getComputedStyle(node).lineHeight);
+            if (!centers.length || Math.max(...centers) - Math.min(...centers) > lineHeight / 2) {
+              problems.push(`${node.textContent} must occupy one line`);
+            }
+            if (box.left < bounds.left - 1 || box.right > bounds.right + 1) {
+              problems.push(`${node.textContent} exceeds its column`);
+            }
+            return box;
+          };
+          const value = measure('b');
+          const label = measure('em');
+          if (label.top > value.top + value.height / 2 && Math.abs(label.left - bounds.left) > 1) {
+            problems.push(`${cell.querySelector('em')!.textContent} is indented on its own line`);
+          }
+        }
+        return problems;
+      });
+      expect(issues, story.short).toEqual([]);
+    }
+  });
+}
+
 for (const width of [320, 1440]) {
   test(`pen stroke diagrams line up on the home and article pages at ${width}px`, async ({
     page,

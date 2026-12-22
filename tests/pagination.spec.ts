@@ -92,6 +92,7 @@ for (const [width, height] of [
   [1100, 900],
   [1200, 864],
   [1280, 700],
+  [1280, 720],
   [1280, 801],
   [1366, 820],
 ]) {
@@ -101,6 +102,33 @@ for (const [width, height] of [
     await home.start();
     await expect(page.locator('html')).toHaveClass(/\bpaged\b/);
   });
+
+  // Linux already renders wider text. Keep its native check above without adding spacing twice.
+  if (process.platform !== 'linux') {
+    test(`paging accommodates wider body text at ${width}×${height}`, async ({ page }) => {
+      await page.setViewportSize({ width, height });
+      const home = new HomePage(page);
+      await home.start();
+      await expect(page.locator('html')).toHaveClass(/\bpaged\b/);
+      await home.main.evaluate(async (main) => {
+        // Read inherited spacing before changing any parent, so nested text gets just +0.3px.
+        const changes = [];
+        for (const el of main.querySelectorAll<HTMLElement>('*')) {
+          if (
+            ![...el.childNodes].some((n) => n.nodeType === Node.TEXT_NODE && n.textContent?.trim())
+          )
+            continue;
+          const style = getComputedStyle(el);
+          if (parseFloat(style.fontSize) <= 18) {
+            changes.push({ el, spacing: (parseFloat(style.letterSpacing) || 0) + 0.3 });
+          }
+        }
+        for (const { el, spacing } of changes) el.style.letterSpacing = spacing + 'px';
+        await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+      });
+      await expect(page.locator('html')).toHaveClass(/\bpaged\b/);
+    });
+  }
 }
 
 test.describe('section alignment at the end of a scroll', () => {

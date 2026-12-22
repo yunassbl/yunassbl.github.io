@@ -69,6 +69,7 @@ async function expectSelection(section: Locator, ...open: number[]) {
 test.use({ reducedMotion: 'reduce' });
 
 for (const viewport of [
+  { width: 1100, height: 800 },
   { width: 1280, height: 700 },
   { width: 1440, height: 900 },
 ]) {
