@@ -2,21 +2,21 @@
   font-family: 'QA Sans';
   font-weight: 400;
   font-style: normal;
-  src: url(/fonts/qa-400.woff2) format('woff2');
+  src: url('../assets/fonts/qa-400.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
   font-family: 'QA Sans';
   font-weight: 600;
   font-style: normal;
-  src: url(/fonts/qa-600.woff2) format('woff2');
+  src: url('../assets/fonts/qa-600.woff2') format('woff2');
   font-display: swap;
 }
 @font-face {
   font-family: 'QA Sans';
   font-weight: 700;
   font-style: normal;
-  src: url(/fonts/qa-700.woff2) format('woff2');
+  src: url('../assets/fonts/qa-700.woff2') format('woff2');
   font-display: swap;
 }
 :root {
@@ -248,6 +248,7 @@ main {
   scroll-snap-stop: always;
 }
 .s h2 {
+  font-size: 22px;
   color: var(--accent);
 }
 .in {
@@ -765,33 +766,6 @@ pre .a {
   margin-right: 10px;
   color: var(--accent);
 }
-.card .gl {
-  margin-top: 14px;
-  padding-top: 12px;
-  border-top: 1px solid var(--line);
-  color: var(--accent);
-  font-size: 14px;
-  font-weight: 700;
-}
-.card .gain {
-  margin-top: 6px;
-  display: grid;
-  gap: 5px;
-  line-height: 1.6;
-}
-.gain li {
-  padding-left: 18px;
-  position: relative;
-}
-.gain li::before {
-  content: '→';
-  position: absolute;
-  left: 0;
-  color: var(--accent);
-}
-.nw {
-  white-space: nowrap;
-}
 @media (min-width: 1000px) {
   .js .pick {
     display: grid;
@@ -842,23 +816,15 @@ pre .a {
   .card h4 {
     margin-top: 14px;
   }
-  .card .dots {
+  #career .card .dots {
     gap: 2px;
     line-height: 1.55;
   }
-  .card .desc + .dots {
+  #career .card .desc + .dots {
     margin-top: 6px;
   }
   .card .tools {
     margin-top: 12px;
-  }
-  .card .gl {
-    margin-top: 10px;
-    padding-top: 9px;
-  }
-  .card .gain {
-    gap: 3px;
-    line-height: 1.55;
   }
 }
 
@@ -1042,12 +1008,6 @@ pre .a {
 @media (min-width: 1000px) and (max-height: 800px) {
   .s {
     padding-block: 32px;
-  }
-  .js #skills .pick button {
-    padding: 9px 0;
-  }
-  #skills .pick small {
-    font-size: 14px;
   }
   .rows > li {
     padding: 13px 0;

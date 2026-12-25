@@ -46,7 +46,7 @@ export const sections = [
     id: 'skills',
     label: '핵심 역량',
     subtitle:
-      '무엇을 검증할지, 어떤 값이 맞는지, 실패가 버그인지는 직접 판단합니다. 기술을 선택하면 맡은 일과 그 일로 얻은 결과를 볼 수 있습니다.',
+      '무엇을 검증할지, 어떤 값이 맞는지, 실패가 버그인지는 직접 판단합니다. 최근 회사에서 맡았던 역할을 토대로 핵심 역량을 정리했습니다.',
   },
   { id: 'cases', label: '대표 사례' },
   {
@@ -103,7 +103,7 @@ export const appium = {
   paragraphs: [
     '웹앱을 React Native 앱으로 옮긴 뒤, 고객 등록부터 예약, 문진, 차트 필기까지 Galaxy Tab 실기기에서 자동으로 확인했습니다. 버튼을 전부 누르기보다 업무가 끝까지 되는지를 먼저 봤습니다.',
   ],
-  tag: 'Appium, WebdriverIO',
+  tag: 'Appium',
 };
 
 export const duplicateRequest = {

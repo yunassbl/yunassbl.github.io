@@ -5,45 +5,31 @@ import { accent, expectAccessible } from './pages/portfolio';
 const skills = [
   {
     name: 'Playwright',
-    summary: '웹 E2E·API 테스트 911개',
     work: /E2E 796개.*API 테스트 115개.*17개.*4개 서버/,
-    result: /49개 → 156개.*570건.*회귀 0건.*20개.*111개/,
   },
   {
-    name: 'Appium · WebdriverIO',
-    summary: '태블릿 앱 실기기 자동화',
+    name: 'Appium',
     work: /펜차트.*15개 파일.*API 결과값.*데이터.*내국인과 외국인/,
-    result: /웹과 앱을 아우르는 통합 테스트/,
   },
   {
     name: 'k6',
-    summary: 'WebSocket 동시 연결 3,000개',
-    work: /500 → 1,000 → 2,000 → 3,000개.*접수 1,000건.*폴링.*300~400건/,
-    result: /WebSocket.*문제가 사라진 것/,
+    work: /500 → 1,000 → 2,000 → 3,000개.*접수 1,000건.*폴링.*300~400건.*WebSocket으로 바뀐 뒤.*사라진/,
   },
   {
     name: 'Postman · Chrome DevTools',
-    summary: '고친 뒤 응답과 요청 확인',
     work: /Postman.*API 응답.*외부 업체.*Chrome DevTools/,
-    result: /카드 수납 수정.*응답 값/,
   },
   {
     name: 'Sentry · 로그',
-    summary: '장애 분석과 핫픽스 배포',
     work: /Sentry.*소스 추적.*핫픽스 배포/,
-    result: /핫픽스.*정기 배포/,
   },
   {
     name: 'Jira · Slack',
-    summary: '업무 알림 자동화',
     work: /등록·진행·종료.*복구.*이관 프로젝트/,
-    result: /Slack 알림/,
   },
   {
     name: 'Claude · Codex · MCP',
-    summary: 'AI로 원인을 좁히는 테스트',
     work: /Chrome DevTools MCP.*Claude.*appium-mcp.*Codex.*직접 판정/,
-    result: /개발자와 수정 방향을 논의/,
   },
 ];
 
@@ -61,8 +47,6 @@ async function expectSelection(section: Locator, ...open: number[]) {
     await expect(panel).toHaveAttribute('id', id!);
     await expect(panel.locator('.desc')).toBeVisible();
     await expect(panel.locator('.dots')).toContainText(skills[index].work);
-    await expect(panel.locator('.gl')).toHaveText('얻은 것');
-    await expect(panel.locator('.gain')).toContainText(skills[index].result);
   }
 }
 
@@ -82,11 +66,12 @@ for (const viewport of [
     await home.expectScreen('skills');
     const section = home.main.locator('#skills');
     const buttons = section.getByRole('button');
-    await expect(section.locator('.sub')).toContainText(
-      '무엇을 검증할지, 어떤 값이 맞는지, 실패가 버그인지는 직접 판단합니다.',
+    await expect(section.locator('.sub')).toHaveText(
+      '무엇을 검증할지, 어떤 값이 맞는지, 실패가 버그인지는 직접 판단합니다. 최근 회사에서 맡았던 역할을 토대로 핵심 역량을 정리했습니다.',
     );
-    await expect(buttons.locator('b')).toHaveText(skills.map((s) => s.name));
-    await expect(buttons.locator('small')).toHaveText(skills.map((s) => s.summary));
+    await expect(buttons).toHaveText(skills.map((s) => s.name));
+    await expect(buttons.locator('small')).toHaveCount(0);
+    await expect(section).not.toContainText('얻은 것');
     await buttons.last().hover();
     await expectSelection(section, 0);
     const height = await section
@@ -103,13 +88,21 @@ for (const viewport of [
         const first = card.firstElementChild!;
         const top =
           first.getBoundingClientRect().top - parseFloat(getComputedStyle(first).marginTop);
-        const bottom = card.lastElementChild!.getBoundingClientRect().bottom;
+        const list = card.querySelector('.dots')!;
+        const { rowGap, marginTop, lineHeight, fontSize } = getComputedStyle(list);
+        const bottom = list.getBoundingClientRect().bottom;
         return {
+          rowGap,
+          marginTop,
+          lineHeight: parseFloat(lineHeight) / parseFloat(fontSize),
           height: picker.getBoundingClientRect().height,
           bottomGap: Math.abs(last.bottom - rect.bottom),
           centerOffset: Math.abs((top + bottom - rect.top - rect.bottom) / 2),
         };
       });
+      expect(geometry.rowGap).toBe('7px');
+      expect(geometry.marginTop).toBe('8px');
+      expect(geometry.lineHeight).toBeCloseTo(1.7);
       expect(geometry.height).toBe(height);
       expect(geometry.bottomGap).toBeLessThanOrEqual(1);
       expect(geometry.centerOffset).toBeLessThanOrEqual(1);
@@ -158,7 +151,7 @@ test.describe('without JavaScript', () => {
   test.use({ javaScriptEnabled: false });
 
   for (const width of [375, 1440]) {
-    test(`all skills and outcomes are expanded at ${width}px`, async ({ page }) => {
+    test(`all skill descriptions and tasks are expanded at ${width}px`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       const home = new HomePage(page);
       await home.start();

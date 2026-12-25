@@ -14,7 +14,7 @@ test('the sidebar, contact section, résumé and case pages link to one another'
   const resume = new ResumePage(page);
   await resume.open('/');
   await resume.followResumeLink('.side');
-  await resume.main.getByRole('link', { name: stories[0].heading }).click();
+  await resume.main.getByRole('link', { name: stories[0].short, exact: true }).click();
   await resume.verifyStory(stories[0]);
   await resume.followResumeLink('.side');
   await resume.sidebar.getByRole('link', { name: '메인으로' }).click();

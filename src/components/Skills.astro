@@ -8,7 +8,6 @@ import { skills } from '../data/skills';
       <h3>
         <button type="button" disabled aria-expanded="true" aria-controls={'skills-' + (i + 1)}>
           <b>{skill.name}</b>
-          <small>{skill.summary}</small>
         </button>
       </h3>
       <div class="card" id={'skills-' + (i + 1)}>
@@ -16,21 +15,6 @@ import { skills } from '../data/skills';
         <ul class="dots">
           {skill.tasks.map((task) => (
             <li>{task}</li>
-          ))}
-        </ul>
-        <p class="gl">얻은 것</p>
-        <ul class="gain">
-          {skill.gains.map((gain) => (
-            <li>
-              {typeof gain === 'string' ? (
-                gain
-              ) : (
-                <>
-                  {gain.text}
-                  <span class="nw">{gain.value}</span>
-                </>
-              )}
-            </li>
           ))}
         </ul>
       </div>

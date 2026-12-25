@@ -10,6 +10,7 @@ for (const path of routes) {
     await portfolio.open(path);
     await portfolio.verifyPreview();
     await expect(page.locator('html')).not.toContainText('경계');
+    await expect(page.locator('html')).not.toContainText(/WebdriverIO/i);
     if (path === '/') {
       const title = '김정연 | QA Engineer';
       await expect(page).toHaveTitle(title);
@@ -34,6 +35,37 @@ for (const path of routes) {
         description,
       );
     }
+  });
+
+  test(`${path} loads versioned fonts and reuses the preload URLs`, async ({ page, baseURL }) => {
+    // A preload can be revalidated. Compare distinct URLs, not request counts.
+    const fonts = new Set<string>();
+    page.on('request', (request) => {
+      if (request.resourceType() === 'font' || request.url().includes('.woff2')) {
+        fonts.add(request.url());
+      }
+    });
+    await new PortfolioPage(page).open(path);
+    const { preloads, faces } = await page.evaluate(() => ({
+      preloads: Array.from(
+        document.querySelectorAll<HTMLLinkElement>('link[rel="preload"][as="font"]'),
+        (link) => link.href,
+      ).sort(),
+      faces: Array.from(document.fonts)
+        .filter((face) => face.family.replace(/["']/g, '') === 'QA Sans')
+        .map((face) => [face.weight, face.status])
+        .sort(),
+    }));
+    const urls = [...fonts].sort();
+    const weights = ['400', '600', '700'];
+    expect(faces).toEqual(weights.map((weight) => [weight, 'loaded']));
+    const downloaded = urls.map((url) => {
+      const { origin, pathname } = new URL(url);
+      expect(origin).toBe(baseURL);
+      return pathname.match(/^\/_astro\/qa-(\d+)\.[\w-]+\.woff2$/)?.[1];
+    });
+    expect(downloaded).toEqual(weights);
+    expect(preloads).toEqual([urls[0], urls[2]]);
   });
 }
 
@@ -116,7 +148,17 @@ test('main navigation and headings show section names without numbering', async 
   await expect(home.navigation.getByRole('link')).toHaveText(names);
   const titles = home.main.getByRole('heading', { level: 2 });
   await expect(titles).toHaveText(names.slice(1));
-  for (const heading of await titles.all()) await expect(heading).toHaveCSS('color', accent);
+  for (const viewport of [
+    { width: 1440, height: 900 },
+    { width: 390, height: 844 },
+  ]) {
+    await page.setViewportSize(viewport);
+    for (const id of ['skills', 'cases', 'career', 'projects', 'contact']) {
+      const heading = home.main.locator(`h2#h-${id}`);
+      await expect(heading).toHaveCSS('color', accent);
+      await expect(heading).toHaveCSS('font-size', '22px');
+    }
+  }
   await expect(home.main.locator('section .in > .no')).toHaveCount(0);
 });
 
