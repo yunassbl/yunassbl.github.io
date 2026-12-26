@@ -11,6 +11,7 @@ for (const path of routes) {
     await portfolio.verifyPreview();
     await expect(page.locator('html')).not.toContainText('경계');
     await expect(page.locator('html')).not.toContainText(/WebdriverIO/i);
+    await expect(page.locator('html')).not.toContainText(/두 배|테스트 데이터 중복|남은 회귀/);
     if (path === '/') {
       const title = '김정연 | QA Engineer';
       await expect(page).toHaveTitle(title);
@@ -24,7 +25,9 @@ for (const path of routes) {
     if (path === '/resume/') await expect(portfolio.main.locator('.sum')).toHaveText(summary);
     if (path === '/cases/sales-stats/') {
       const lead = portfolio.main.locator('.lead');
-      await expect(lead).toHaveText(/청구액이 두 배.*테스트 데이터 문제/);
+      await expect(lead).toHaveText(
+        /할인 전 금액을 매출로 잡던 예전 계산식.*정기 배포 전에 수정을 요청/,
+      );
       const description = await lead.innerText();
       await expect(page.locator('meta[name="description"]')).toHaveAttribute(
         'content',
@@ -189,7 +192,7 @@ test('the introduction pairs QA responsibilities with the latest product and too
   await expect(brief.locator('dt')).toHaveText(['자동화', 'API·부하', '분석', '협업', 'AI']);
   await expect(brief.locator('dd')).toHaveText([
     'Playwright, Appium',
-    'Postman, k6',
+    'Playwright, k6',
     'Sentry, Chrome DevTools',
     'Jira, Slack',
     'Claude, Codex',

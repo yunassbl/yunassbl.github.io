@@ -36,11 +36,11 @@ export const stories = [
     situation: /병원은 통계 화면.*할인.*한 화면/,
     facts: [
       ['58개', '통계 테스트', /다시 계산.*스테이징과 운영 서버/],
-      ['2배', '실패 원인', /청구액.*테스트 데이터 중복/],
+      ['4~5곳', '계산식 수정', /할인 전 청구액을 매출로 잡던 통계 화면, 정기 배포 전에 수정/],
       ['4가지', '결제 수단', /수납액에서 환불액/],
     ] as const,
     heading: '매출 통계를 수납 내역으로 다시 계산한 검증',
-    sections: ['상황', '기준 정하기', '대조한 방법', '실패 원인 나누기', '결과'],
+    sections: ['상황', '기준 정하기', '대조한 방법', '찾은 것', '결과'],
     blocks: 3,
     attribution: testExample,
     notesAfter: [1],
@@ -123,9 +123,16 @@ export async function expectApiTable(article: Locator) {
     '허용되지 않은 정렬 기준을 넣은 요청',
   ]);
   await expect(table.locator('tbody td')).toHaveText(['통과', '막힘', '막힘', '통과', '막힘']);
+  await expect(
+    article.getByText(
+      /Sentry.*시간 초과 알림.*백엔드 개발자.*만 건 단위.*자동화 요청.*서버가 느려.*티켓에 방어 로직.*테스트를 설계/,
+    ),
+  ).toBeVisible();
   await expect(article.getByText(/API 17개에 요청을 직접.*통과해야 할 요청/)).toBeVisible();
   await expect(
-    article.getByText(/막혀야 할 요청 20개가 통과.*배포한 뒤.*111개 모두/),
+    article.getByText(
+      /막혀야 할 요청 20개가 통과.*배포한 뒤.*111개 모두.*같은 배포.*목록 14곳.*개수 제한\(104개\).*비정상 접근 차단\(11개\)/,
+    ),
   ).toBeVisible();
 }
 
@@ -163,7 +170,7 @@ export async function expectReleaseTable(article: Locator) {
   await expect(table.locator('tfoot th[scope="row"]')).toHaveText('합계');
   await expect(table.locator('tfoot td')).toHaveText([
     '약 570건',
-    /남은 회귀 0건.*다시 돌린 것까지 800건 이상/,
+    /최종 실패 0건\s*기준 데이터가 없는 1건 제외, 다시 돌린 것까지 800건 이상/,
   ]);
   await expect(article.getByText(/Flask에서 FastAPI로.*일부 메뉴만.*QA는 저 혼자/)).toBeVisible();
   for (const title of await article.getByRole('heading', { level: 2 }).all()) {

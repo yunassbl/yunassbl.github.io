@@ -1,5 +1,5 @@
 import type { MarkdownInstance } from 'astro';
-import { appium, duplicateRequest, hotfix, ui } from './site';
+import { cardPayment, hotfix, ui } from './site';
 
 interface CaseContent {
   title: string;
@@ -26,7 +26,7 @@ export const cases = order.map((slug, index) => {
   const numberLabel = `${ui.cases} ${index + 1}`;
   return { ...frontmatter, slug, numberLabel, href: `/cases/${slug}/`, Content };
 });
-export const others = [hotfix, appium, duplicateRequest];
+export const others = [cardPayment, hotfix];
 
 export const caseLabels = {
   role: '맡은 일',

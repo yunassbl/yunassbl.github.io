@@ -44,13 +44,13 @@ export class ResumePage extends PortfolioPage {
       await expect(heading).toHaveCSS('border-top-width', '0px');
     }
     await expect(this.achievements).toHaveText([
-      /^백엔드 API를 Flask에서 FastAPI로.*스테이징.*하루 동안.*약 570건.*혼자.*남은 회귀 0건/,
+      /^백엔드 API를 Flask에서 FastAPI로.*스테이징.*하루 동안.*약 570건.*혼자.*최종 실패 0건\(기준 데이터가 없는 1건 제외\)/,
       /^조회 화면 14개의 검색 필터.*요청에서는 빠진 조건.*445개/,
-      /^매출 통계.*청구액이 두 배.*테스트 데이터 중복.*58개/,
-      /^잘못된 조회 요청을 막는 API/,
+      /^매출 통계.*할인 전 청구액을 매출로.*4~5곳의 계산식.*정기 배포 전에 수정 요청.*58개.*스테이징과 운영 서버.*모두 통과/,
+      /^수정이 반영되지 않던 카드 수납.*로그와 요청 값.*카드사 값이 저장되지 않던 원인.*야간 핫픽스 뒤 다시 확인/,
+      '대량 조회 장애 뒤 들어간 방어 로직을 API 요청 테스트 226개로 검증',
       /^서버별로 나뉘어 있던 자동화 테스트/,
       /^태블릿 앱의 필기와 카메라/,
-      /^k6로 WebSocket/,
     ]);
     for (const item of await this.achievements.all()) {
       await expect(item).toBeVisible();

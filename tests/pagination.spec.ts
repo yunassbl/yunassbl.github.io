@@ -88,6 +88,7 @@ for (const viewport of [
 
 for (const [width, height] of [
   [1000, 900],
+  [1024, 768],
   [1100, 864],
   [1100, 900],
   [1200, 864],

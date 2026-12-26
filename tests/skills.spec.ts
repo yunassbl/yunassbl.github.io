@@ -5,31 +5,50 @@ import { accent, expectAccessible } from './pages/portfolio';
 const skills = [
   {
     name: 'Playwright',
-    work: /E2E 796개.*API 테스트 115개.*17개.*4개 서버/,
+    work: [
+      /화면 시나리오 E2E 685개.*검색 필터.*매출 통계.*기간별 조회 권한.*엑셀 다운로드/,
+      'API 요청 테스트 226개: 대량 조회 장애 뒤 들어간 방어 로직을 조회 조건(API 17개, 111개), 한 번에 가져갈 개수(목록 14곳, 104개), 비정상 접근 차단(11개)으로 나눠 확인',
+      /시나리오 하나.*4개 서버/,
+      /테스트 데이터.*요청과 저장된 값.*다시 계산한 값/,
+    ],
   },
   {
     name: 'Appium',
-    work: /펜차트.*15개 파일.*API 결과값.*데이터.*내국인과 외국인/,
+    work: [/펜차트.*15개 파일/, /API 결과값.*데이터/, /내국인과 외국인/],
   },
   {
     name: 'k6',
-    work: /500 → 1,000 → 2,000 → 3,000개.*접수 1,000건.*폴링.*300~400건.*WebSocket으로 바뀐 뒤.*사라진/,
+    work: [
+      /500 → 1,000 → 2,000 → 3,000개/,
+      /접수 1,000건/,
+      /폴링.*300~400건.*WebSocket으로 바뀐 뒤.*사라진/,
+    ],
   },
   {
-    name: 'Postman · Chrome DevTools',
-    work: /Postman.*API 응답.*외부 업체.*Chrome DevTools/,
+    name: 'Chrome DevTools · Postman',
+    description: '화면에 나온 알림만 믿지 않고, 실제로 오간 요청과 응답으로 확인',
+    work: [
+      /Chrome DevTools.*요청 값과 응답.*카드 수납 수정 핫픽스 뒤 저장 값.*같은 목록.*사라졌는지/,
+      /Postman.*카드사 값이 비어.*상태별 응답 확인/,
+      /외부 업체 연동.*화면이 나오기 전 Postman.*연동 상태와 전달 값/,
+    ],
   },
   {
     name: 'Sentry · 로그',
-    work: /Sentry.*소스 추적.*핫픽스 배포/,
+    work: [
+      /Sentry.*소스 추적/,
+      /간헐적.*브라우저.*클라이언트/,
+      /핫픽스 여부.*개발자와 판단.*팀장, 기획팀장과 결정.*부작용.*임시 수정.*2차 핫픽스나 정기 배포/,
+      /핫픽스 배포.*야간.*CS팀 안내/,
+    ],
   },
   {
     name: 'Jira · Slack',
-    work: /등록·진행·종료.*복구.*이관 프로젝트/,
+    work: [/등록·진행·종료/, /복구/, /이관 프로젝트/],
   },
   {
     name: 'Claude · Codex · MCP',
-    work: /Chrome DevTools MCP.*Claude.*appium-mcp.*Codex.*직접 판정/,
+    work: [/Chrome DevTools MCP.*Claude/, /appium-mcp/, /Codex.*직접 판정/],
   },
 ];
 
@@ -45,8 +64,10 @@ async function expectSelection(section: Locator, ...open: number[]) {
     const id = await buttons.nth(index).getAttribute('aria-controls');
     expect(id).toBeTruthy();
     await expect(panel).toHaveAttribute('id', id!);
+    const { description, work } = skills[index];
     await expect(panel.locator('.desc')).toBeVisible();
-    await expect(panel.locator('.dots')).toContainText(skills[index].work);
+    if (description) await expect(panel.locator('.desc')).toHaveText(description);
+    await expect(panel.locator('.dots li')).toHaveText(work);
   }
 }
 

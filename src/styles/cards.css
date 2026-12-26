@@ -208,7 +208,6 @@ html:not(.links-ready):has(body.home) {
   grid-template-columns: minmax(0, 1fr);
   gap: 0;
 }
-/* 핫픽스 판단은 왼쪽, 나머지 두 사례는 오른쪽에 쌓는다. */
 .others-slide .others {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
@@ -221,12 +220,6 @@ html:not(.links-ready):has(body.home) {
   padding: 16px 0 0;
   border: 0;
   border-top: 1px solid var(--line);
-}
-.others-slide .others > li:first-child {
-  grid-row: span 2;
-}
-.others-slide .others > li:nth-child(3) {
-  margin-top: 16px;
 }
 .others-slide .others h3 {
   color: var(--accent);
@@ -425,6 +418,12 @@ html:has(.sheet[open]) {
     gap: 18px;
   }
 }
+@media (1000px <= width < 1100px) {
+  /* 글자가 넓게 렌더링돼도 필기 카드의 실기기 이름과 설명이 한 줄에 들어가도록 한다. */
+  .nums {
+    column-gap: 12px;
+  }
+}
 @media (min-width: 1000px) and (max-height: 800px), (1000px <= width < 1280px) {
   .nums b {
     display: inline;
@@ -462,9 +461,6 @@ html:has(.sheet[open]) {
   .others-slide .others > li:last-child {
     padding-top: 12px;
   }
-  .others-slide .others > li:nth-child(3) {
-    margin-top: 12px;
-  }
 }
 @media (width < 1000px) {
   .slide {
@@ -481,12 +477,6 @@ html:has(.sheet[open]) {
   }
   .others-slide .others {
     grid-template-columns: minmax(0, 1fr);
-  }
-  .others-slide .others > li:first-child {
-    grid-row: auto;
-  }
-  .others-slide .others > li:nth-child(3) {
-    margin-top: 0;
   }
   .others-slide .others > li {
     padding-bottom: 16px;

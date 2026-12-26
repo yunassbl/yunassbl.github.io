@@ -85,6 +85,44 @@ test('release and API tables identify every result and fit a 320px screen', asyn
   await portfolio.verifyLayout();
 });
 
+test('sales statistics distinguish the billed amount from revenue after a discount', async ({
+  page,
+}) => {
+  const portfolio = new PortfolioPage(page);
+  await portfolio.open(stories[1].path);
+  const article = portfolio.main;
+  await expect(
+    article.getByText(/결제 내역이 없는 날짜.*멤버십 결제.*서버마다 같은 금액.*AI.*MCP.*수납 내역/),
+  ).toBeVisible();
+  await expect(
+    article.getByText(/같은 결제가 화면마다 다른 매출.*100만 원짜리 시술.*10만 원 할인.*90만 원/),
+  ).toBeVisible();
+  const example = article.locator('.pairs').filter({ hasText: '나와야 하는 값' });
+  await expect(example).toBeVisible();
+  await expect(example.locator('li span:first-child')).toHaveText([
+    '항목',
+    '청구액',
+    '할인액',
+    '매출액',
+    '수납액',
+  ]);
+  await expect(example.locator('li span:last-child')).toHaveText([
+    '나와야 하는 값',
+    '100만 원',
+    '10만 원',
+    '90만 원, 청구액에서 할인액을 뺀 값',
+    '90만 원',
+  ]);
+  await expect(
+    article.getByText(
+      /매출액을 100만 원으로.*백엔드 개발자.*청구액만 가져오는 예전 계산식.*4~5곳.*수정을 요청.*정기 배포 전.*모두 고쳐/,
+    ),
+  ).toBeVisible();
+  await expect(
+    article.getByText(/수정된 뒤 다시 돌려 스테이징과 운영 서버에서 58개가 모두 통과/),
+  ).toBeVisible();
+});
+
 for (const [width, height] of [
   [1440, 900],
   [1280, 700],
