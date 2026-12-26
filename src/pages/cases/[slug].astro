@@ -23,6 +23,7 @@ const {
   tag,
   situationTitle,
   situation,
+  strokeProblem,
   Content,
 } = cases[index];
 const next = cases[(index + 1) % cases.length];
@@ -61,7 +62,13 @@ const next = cases[(index + 1) % cases.length];
       </dl>
       <h2>{situationTitle ?? caseLabels.situation}</h2>
       <p>{situation}</p>
-      {slug === 'pen-stroke' && <StrokeExample large />}
+      {strokeProblem && (
+        <>
+          <h2>{strokeProblem.title}</h2>
+          <p>{strokeProblem.description}</p>
+          <StrokeExample large />
+        </>
+      )}
       <Content />
       <p class="next">
         {caseLabels.next}

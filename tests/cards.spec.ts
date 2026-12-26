@@ -4,6 +4,36 @@ import { expectAccessible } from './pages/portfolio';
 
 test.use({ reducedMotion: 'reduce' });
 
+test('eight case tabs fit below the title until 1280px and beside it from 1280px', async ({
+  page,
+}) => {
+  const home = new HomePage(page);
+  await home.openCases();
+  await expect(home.tabs).toHaveCount(8);
+  for (const width of [1000, 1024, 1100, 1200, 1279, 1280, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    const layout = await home.cases.locator('.deck-head').evaluate((head) => {
+      const bar = head.querySelector('.tabbar')!;
+      const title = head.querySelector('h2')!.getBoundingClientRect();
+      const arrows = head.querySelector('.arrows')!.getBoundingClientRect();
+      const tabs = bar.getBoundingClientRect();
+      return {
+        overflow: bar.scrollWidth - bar.clientWidth,
+        rightGap: head.getBoundingClientRect().right - arrows.right,
+        besideTitle:
+          tabs.left >= title.right && tabs.right <= arrows.left && tabs.top < title.bottom,
+        belowTitle: tabs.top >= Math.max(title.bottom, arrows.bottom),
+        titleWithArrows:
+          title.left < arrows.left && title.top < arrows.bottom && title.bottom > arrows.top,
+      };
+    });
+    expect(layout.overflow, width + 'px').toBeLessThanOrEqual(0);
+    expect(Math.abs(layout.rightGap)).toBeLessThanOrEqual(1);
+    expect(layout.titleWithArrows).toBe(true);
+    expect(width < 1280 ? layout.belowTitle : layout.besideTitle, width + 'px').toBe(true);
+  }
+});
+
 test('each tab shows its own panel and keeps the deck at a fixed height', async ({ page }) => {
   const home = new HomePage(page);
   await home.openCases();
@@ -205,7 +235,7 @@ test('the deck clips transitions without widening the page on any frame', async 
 });
 
 for (const width of [320, 390]) {
-  test(`all six cards stack vertically at ${width}px without horizontal overflow`, async ({
+  test(`all eight cards stack vertically at ${width}px without horizontal overflow`, async ({
     page,
   }) => {
     await page.setViewportSize({ width, height: 800 });

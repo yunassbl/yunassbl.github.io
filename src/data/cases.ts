@@ -11,7 +11,7 @@ interface CaseContent {
   environment: string;
   situationTitle?: string;
   situation: string;
-  facts: [value: string, label: string, detail: string][];
+  strokeProblem?: { title: string; description: string };
   story: [string, string][];
 }
 
@@ -19,7 +19,15 @@ const articles = import.meta.glob<MarkdownInstance<CaseContent>>('../content/cas
   eager: true,
 });
 
-const order = ['filter-api', 'sales-stats', 'pen-stroke', 'one-suite', 'camera-state'];
+const order = [
+  'filter-api',
+  'sales-stats',
+  'release-check',
+  'api-guard',
+  'pen-stroke',
+  'one-suite',
+  'camera-state',
+];
 
 export const cases = order.map((slug, index) => {
   const { frontmatter, Content } = articles[`../content/cases/${slug}.md`];

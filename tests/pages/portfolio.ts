@@ -10,21 +10,18 @@ export const stories = [
   {
     path: '/cases/filter-api/',
     short: '검색 필터',
-    situation: /병원 직원.*담당 의사.*조회 화면이 14개/,
-    facts: [
-      ['14개', '조회 화면', /검색 조건.*미리 만든 데이터/],
-      ['445번', '배포 전 하루 실행', /다시 돌린 검색 필터.*모두 통과/],
-      ['111개', 'API 테스트', /API 17개.*막힐 요청과 통과할 요청/],
-    ] as const,
-    heading: '화면과 API를 함께 대조한 검색 필터 검증',
+    situation:
+      /조회 화면 14개.*리뉴얼.*정기 배포.*병원 직원.*담당 의사.*기록이 빠지거나 다른 기록이 섞입니다/,
+    heading: '조회 화면 14개를 고정 데이터로 대조한 검색 필터 검증',
+    description:
+      '필터가 화면에 보이는 것만으로는 제대로 동작한다고 볼 수 없었습니다. 결과를 아는 데이터를 만들어 비교하고, 실제 요청과 서버 값까지 대조했습니다.',
     sections: [
       '상황',
       '기준이 되는 데이터',
       '조건별 비교',
-      '대규모 배포 전, 하루 동안 다시 확인한 것',
       '없어진 값으로 저장한 필터',
       '찾은 것',
-      'API로 따로 확인한 것',
+      '자동화 테스트 수',
     ],
     blocks: 4,
     attribution: testExample,
@@ -33,29 +30,49 @@ export const stories = [
   {
     path: '/cases/sales-stats/',
     short: '매출 통계',
-    situation: /병원은 통계 화면.*할인.*한 화면/,
-    facts: [
-      ['58개', '통계 테스트', /다시 계산.*스테이징과 운영 서버/],
-      ['4~5곳', '계산식 수정', /할인 전 청구액을 매출로 잡던 통계 화면, 정기 배포 전에 수정/],
-      ['4가지', '결제 수단', /수납액에서 환불액/],
-    ] as const,
+    situation: /통계 API가 Flask에서 FastAPI로 바뀌면서 통계 전체를 다시 확인.*한 화면/,
     heading: '매출 통계를 수납 내역으로 다시 계산한 검증',
-    sections: ['상황', '기준 정하기', '대조한 방법', '찾은 것', '결과'],
+    description:
+      '통계 화면의 합계가 그럴듯해 보여도 맞다는 보장은 없습니다. 원본인 수납 내역으로 다시 계산해 비교했고, 할인 전 금액을 매출로 잡던 예전 계산식을 찾아 정기 배포 전에 수정을 요청했습니다.',
+    sections: ['상황', '기준 정하기', '대조한 방법', '찾은 것', '결과', '자동화 테스트 수'],
     blocks: 3,
     attribution: testExample,
     notesAfter: [1],
   },
   {
+    path: '/cases/release-check/',
+    short: '배포 전 회귀',
+    situation: /조회 리뉴얼 다음.*Flask에서 FastAPI로.*대규모 배포.*일부 메뉴만.*QA는 저 혼자/,
+    heading: '백엔드 전환 배포 전, 하루 동안 다시 돌린 회귀 테스트',
+    description:
+      '백엔드 API를 Flask에서 FastAPI로 옮기는 대규모 배포 전에, 개발·테스트 서버에서 만든 자동화 약 570건을 실제 데이터가 옮겨진 스테이징에서 하루 동안 다시 돌렸습니다.',
+    sections: ['상황', '한 일', '실패를 나눈 방법', '결과'],
+    blocks: 0,
+  },
+  {
+    path: '/cases/api-guard/',
+    short: 'API 방어',
+    situation: /병원에서 AI로.*만 건 단위.*서버가 느려.*예약 변경이 저장되지 않아.*방어 로직/,
+    heading: 'AI 대량 조회에 맞춰 추가된 API 방어 로직 검증',
+    description:
+      '병원에서 AI로 데이터를 대량으로 가져가려는 시도 때문에 서버가 느려진 뒤, 백엔드에 방어 로직이 들어갔습니다. 전달받은 기준에 맞춰 막혀야 할 요청과 통과할 요청을 API에 직접 보내 확인했습니다.',
+    sections: ['상황', '테스트 설계', '확인한 범위', '결과'],
+    blocks: 0,
+  },
+  {
     path: '/cases/pen-stroke/',
-    short: '차트 필기',
-    situation: /React Native Skia.*짧은 획.*점으로/,
-    facts: [
-      ['2가지', '고친 문제', /짧은 획.*어긋나던 위치/],
-      ['직접 수정', 'AI로 분석', /터치.*코드를 고침/],
-      ['iOS · Android', '실기기 확인', /두 기기.*필기, 이동, 확대/],
-    ] as const,
-    heading: '빠르게 쓰면 획이 점으로 바뀌던 필기',
-    sections: ['상황', '원인', '한 일', '확대하면 엉뚱한 곳으로 가던 문제', '확인', '결과'],
+    short: '펜차트',
+    situation: /펜차트를 React Native Skia.*짧은 획이 점으로.*확대하면.*다른 위치/,
+    heading: '웹에서 앱으로 옮긴 펜차트의 필기와 확대 문제',
+    description:
+      '웹앱으로 동작하던 펜차트를 네이티브 앱으로 옮기면서 생긴 문제 두 가지를 해결했습니다. 빠르게 쓴 획이 점으로 바뀌던 필기와, 확대하면 엉뚱한 곳으로 가던 화면입니다.',
+    sections: [
+      '상황',
+      '문제 1. 빠르게 쓰면 점으로 바뀌던 획',
+      '문제 2. 확대하면 엉뚱한 곳으로 가던 화면',
+      '확인',
+      '결과',
+    ],
     blocks: 2,
     attribution: appExample,
     notesAfter: [1, 2],
@@ -64,12 +81,9 @@ export const stories = [
     path: '/cases/one-suite/',
     short: '자동화 구조',
     situation: /테스트, 스테이징, 운영.*세 곳/,
-    facts: [
-      ['32개 × 3', '같은 시나리오', /서버 세 곳.*세 벌/],
-      ['49 → 156개', '시나리오 파일', /파일 수.*서버별 사본 없음/],
-      ['4곳', '다시 쓰는 서버', /개발, 테스트, 스테이징, 운영/],
-    ] as const,
     heading: '서버마다 따로 짜던 테스트를 하나로 합친 자동화 구조',
+    description:
+      '서버마다 시나리오를 따로 두면 화면이 바뀔 때마다 같은 수정을 여러 번 해야 했습니다. 시나리오는 하나만 두고 서버마다 다른 부분만 나눠 처리했습니다.',
     sections: ['처음 구조', '한계', '다시 설계', '서버마다 다른 부분 맞추기', '결과'],
     blocks: 2,
     attribution: testExample,
@@ -79,12 +93,9 @@ export const stories = [
     path: '/cases/camera-state/',
     short: '카메라',
     situation: /카메라로 한 번 촬영.*다른 차트/,
-    facts: [
-      ['3단계', '카메라 상태', /열 수 있음, 여는 중, 복귀 대기/],
-      ['직접 수정', '수정 제안', /직접 고치겠다고 제안/],
-      ['병원 확인', '배포 뒤', /병원에서 문제없이/],
-    ] as const,
     heading: '다시 열리지 않던 카메라',
+    description:
+      '카메라로 한 번 촬영하고 돌아오면, 다른 차트에서는 카메라가 다시 열리지 않았습니다. 원인을 찾아 직접 수정하겠다고 제안했고, 배포한 뒤 병원 확인까지 이어졌습니다.',
     sections: ['배경', '문제', '원인', '직접 수정하겠다고 제안', '수정', '확인과 배포', '결과'],
     blocks: 1,
     attribution: appExample,
@@ -98,7 +109,9 @@ export async function expectCaseHeading(heading: Locator, index: number) {
   const label = `대표 사례 ${index + 1}`;
   await expect(heading).toBeVisible();
   await expect(heading).toHaveCSS('color', accent);
-  await expect(heading).toHaveAccessibleName(new RegExp(`^${label}.*${stories[index].heading}$`));
+  await expect(heading).toHaveAccessibleName(
+    new RegExp(`^${label}\\s*: ${stories[index].heading}$`),
+  );
   const fullTitle = heading.locator('.vh');
   await expect(fullTitle).toContainText(stories[index].heading);
   await expect(fullTitle).toHaveCSS('clip-path', 'inset(50%)');
@@ -110,73 +123,169 @@ export async function expectCaseHeading(heading: Locator, index: number) {
   expect(visible).toBe(label);
 }
 
-export async function expectApiTable(article: Locator) {
-  const table = article.getByRole('table').nth(1);
+async function expectTable(
+  table: Locator,
+  columns: string[],
+  rows: (string | RegExp)[][],
+  total?: (string | RegExp)[],
+) {
   await expect(table).toBeVisible();
-  await expect(table.locator('thead th[scope="col"]')).toHaveText(['보낸 요청', '기대한 결과']);
-  await expect(table.locator('tbody tr')).toHaveCount(5);
-  await expect(table.locator('tbody th[scope="row"]')).toHaveText([
-    '조건을 제대로 채운 요청',
-    '필수 조회 조건이 빠진 요청',
-    '한 번에 가져갈 수 있는 개수를 넘긴 요청',
-    /허용 개수와 딱 같은 요청.*막는 기준의 바로 그 값/,
-    '허용되지 않은 정렬 기준을 넣은 요청',
-  ]);
-  await expect(table.locator('tbody td')).toHaveText(['통과', '막힘', '막힘', '통과', '막힘']);
+  await expect(table.locator('thead th[scope="col"]')).toHaveText(columns);
+  await expect(table.locator('tbody tr')).toHaveCount(rows.length);
+  await expect(table.locator('tbody th[scope="row"]')).toHaveText(rows.map(([label]) => label));
+  for (let index = 1; index < columns.length; index++) {
+    await expect(table.locator(`tbody td:nth-child(${index + 1})`)).toHaveText(
+      rows.map((row) => row[index]),
+    );
+  }
+  if (total) {
+    await expect(table.locator('tfoot th[scope="row"]')).toHaveText(total[0]);
+    await expect(table.locator('tfoot td')).toHaveText(total.slice(1));
+  }
+}
+
+export async function expectFilterTables(article: Locator) {
+  const tables = article.getByRole('table');
+  await expect(tables).toHaveCount(2);
   await expect(
     article.getByText(
-      /Sentry.*시간 초과 알림.*백엔드 개발자.*만 건 단위.*자동화 요청.*서버가 느려.*티켓에 방어 로직.*테스트를 설계/,
+      /조회 화면 14개.*리뉴얼.*정기 배포.*기본 필터, 고객 정보 필터, 메뉴별 상세 필터.*저장·수정·삭제.*개수에도 제한/,
     ),
   ).toBeVisible();
-  await expect(article.getByText(/API 17개에 요청을 직접.*통과해야 할 요청/)).toBeVisible();
+  await expectTable(
+    tables.first(),
+    ['조회 화면', '기본 필터', '고객 정보', '메뉴별 상세', '합계'],
+    [
+      ['예약', '3', '18', '16', '37'],
+      ['접수', '3', '18', '12', '33'],
+      ['상담', '3', '18', '11', '32'],
+      ['진료', '3', '18', '10', '31'],
+      ['고객', '3', '–', '19', '22'],
+      ['간호', '3', '18', '9', '30'],
+      ['수술간호', '3', '18', '9', '30'],
+      ['수납 (청구일 기준)', '3', '18', '16', '37'],
+      ['수납 (수납일 기준)', '3', '18', '18', '39'],
+      ['시/수술 등록', '3', '18', '10', '31'],
+      ['시/수술 내역', '3', '18', '9', '30'],
+      ['피부관리', '3', '18', '9', '30'],
+      ['멤버십 등록', '3', '18', '11', '32'],
+      ['멤버십 상세', '3', '18', '10', '31'],
+    ],
+    ['14개 화면', '42', '234', '169', '445'],
+  );
   await expect(
     article.getByText(
-      /막혀야 할 요청 20개가 통과.*배포한 뒤.*111개 모두.*같은 배포.*목록 14곳.*개수 제한\(104개\).*비정상 접근 차단\(11개\)/,
+      /기본 흐름.*1개씩\(14개\).*필터 445개.*조회 필터 회귀\(대표 사례 3\).*같은 묶음/,
     ),
   ).toBeVisible();
+  await expectTable(
+    tables.last(),
+    ['함께 확인한 것', '테스트'],
+    [
+      [/저장한 필터의 값을 미사용·삭제했을 때\s*조회 화면 14개/, '28'],
+      [/기간별 조회 권한\s*화면 10개 × 기간 단위 4개/, '40'],
+      [/엑셀 다운로드\s*화면 15개/, '22'],
+      [/고정한 필터의 중복 요청\s*핫픽스 회귀, 조회 화면 14개/, '14'],
+    ],
+  );
+}
+
+export async function expectSalesTable(article: Locator) {
+  await expect(
+    article.getByText(
+      '통계 API가 Flask에서 FastAPI로 바뀌면서 통계 전체를 다시 확인해야 했습니다.',
+    ),
+  ).toBeVisible();
+  await expectTable(
+    article.getByRole('table'),
+    ['통계 화면', '테스트'],
+    [
+      ['매출 통계 (청구일 기준)', '2'],
+      ['최초 내원경로별 매출 현황', '9'],
+      ['내원경로 전환 현황', '4'],
+      ['신규 고객 등록 현황', '9'],
+      ['신규 고객 특성 (연령대)', '6'],
+      ['고객별 통계', '2'],
+      ['국가·지역별 통계', '2'],
+      ['상담사별 통계', '2'],
+      ['의사별 시/수술 통계', '2'],
+      ['시/수술 카테고리별 통계', '2'],
+      ['소개자별 통계', '1'],
+      ['조회 기간 제한 경계값', '17'],
+    ],
+    ['합계', '58'],
+  );
 }
 
 export async function expectReleaseTable(article: Locator) {
-  await expect(article.getByRole('heading', { level: 2 })).toHaveText(stories[0].sections);
-  await expect(article.getByRole('table')).toHaveCount(2);
-  const table = article.getByRole('table').first();
-  await expect(table).toBeVisible();
-  await expect(table.locator('thead th[scope="col"]')).toHaveText(['확인한 영역', '실행', '결과']);
-  await expect(table.locator('tbody th[scope="row"]')).toHaveText([
-    /조회 필터 회귀.*14개/,
-    /기간별 조회 권한.*10개 × 기간 단위 4개/,
-    '통계 교차 검증',
-    '엑셀 다운로드',
-    '통합차트 고정 필터 우선순위',
-    /미사용·삭제 흐름.*설정값 생성부터 삭제까지/,
-  ]);
-  await expect(table.locator('tbody tr')).toHaveCount(6);
-  await expect(table.locator('tbody td:nth-child(2)')).toHaveText([
-    '445',
-    '40',
-    '58',
-    '22',
-    '4',
-    '2회',
-  ]);
-  await expect(table.locator('tbody td:last-child')).toHaveText([
-    '모두 통과',
-    '모두 통과',
-    '모두 통과',
-    '모두 통과',
-    '3건 통과, 1건은 기준 데이터가 없어 제외',
-    '모두 통과',
-  ]);
-  await expect(table.locator('tfoot th[scope="row"]')).toHaveText('합계');
-  await expect(table.locator('tfoot td')).toHaveText([
-    '약 570건',
-    /최종 실패 0건\s*기준 데이터가 없는 1건 제외, 다시 돌린 것까지 800건 이상/,
-  ]);
-  await expect(article.getByText(/Flask에서 FastAPI로.*일부 메뉴만.*QA는 저 혼자/)).toBeVisible();
-  for (const title of await article.getByRole('heading', { level: 2 }).all()) {
-    await expect(title).toHaveCSS('color', accent);
-    await expect(title).toHaveCSS('border-top-width', '1px');
-  }
+  await expect(
+    article.getByText(
+      /조회 리뉴얼이 정기 배포로 나간 뒤.*Flask에서 FastAPI로.*일부 메뉴만.*QA는 저 혼자/,
+    ),
+  ).toBeVisible();
+  await expect(
+    article.getByText(/스테이징 서버에서 하루 동안.*같은 시나리오.*구조\(대표 사례 6\)/),
+  ).toBeVisible();
+  await expectTable(
+    article.getByRole('table'),
+    ['확인한 영역', '실행', '결과'],
+    [
+      [/조회 필터 회귀\s*조회 화면 14개/, '445', '모두 통과'],
+      [/기간별 조회 권한\s*화면 10개 × 기간 단위 4개/, '40', '모두 통과'],
+      ['통계 교차 검증', '58', '모두 통과'],
+      ['엑셀 다운로드', '22', '모두 통과'],
+      ['통합차트 고정 필터 우선순위', '4', '3건 통과, 1건은 기준 데이터가 없어 제외'],
+      [/미사용·삭제 흐름\s*설정값 생성부터 삭제까지/, '2회', '모두 통과'],
+    ],
+    [
+      '합계',
+      '약 570건',
+      /최종 실패 0건\s*기준 데이터가 없는 1건 제외, 다시 돌린 것까지 800건 이상/,
+    ],
+  );
+  await expect(
+    article.getByText(/혼자 다시 돌려 재현.*데이터 문제인지 코드 문제인지/),
+  ).toBeVisible();
+  await expect(article.getByText(/800건 이상 실행.*1건을 제외.*최종 실패는 0건/)).toBeVisible();
+}
+
+export async function expectApiTable(article: Locator) {
+  const tables = article.getByRole('table');
+  await expect(tables).toHaveCount(2);
+  await expect(
+    article.getByText(
+      /병원에서 AI로 통계와 조회 데이터.*만 건 단위.*서버가 느려.*예약 변경이 저장되지.*방어 로직/,
+    ),
+  ).toBeVisible();
+  await expect(
+    article.getByText(/방어 로직.*전달받고.*API에 요청을 직접.*통과해야 할 요청도.*정상 요청/),
+  ).toBeVisible();
+  await expectTable(
+    tables.first(),
+    ['보낸 요청', '기대한 결과'],
+    [
+      ['조건을 제대로 채운 요청', '통과'],
+      ['필수 조회 조건이 빠진 요청', '막힘'],
+      ['한 번에 가져갈 수 있는 개수를 넘긴 요청', '막힘'],
+      [/허용 개수와 딱 같은 요청\s*막는 기준의 바로 그 값/, '통과'],
+      ['허용되지 않은 정렬 기준을 넣은 요청', '막힘'],
+    ],
+  );
+  await expectTable(
+    tables.last(),
+    ['확인한 것', '테스트'],
+    [
+      [/조회 조건\s*API 17개, 필수 조회 조건·최대 개수·정렬 기준/, '111'],
+      [/한 번에 가져갈 개수\s*목록 14곳, 화면에서 고를 수 있는 개수만 통과/, '104'],
+      ['비정상 접근 차단', '11'],
+    ],
+    ['합계', '226'],
+  );
+  await expect(
+    article.getByText(
+      /막혀야 할 요청 20개가 통과.*배포한 뒤.*111개 모두.*같은 배포.*개수 제한과 접근 차단/,
+    ),
+  ).toBeVisible();
 }
 
 export const routes = ['/', ...stories.map(({ path }) => path), '/resume/', '/404.html'];
@@ -240,7 +349,7 @@ export class PortfolioPage {
     expect((await response.body()).length).toBeGreaterThan(0);
   }
 
-  async verifyStory({ path, heading, sections }: (typeof stories)[number]) {
+  async verifyStory({ path, heading, sections, blocks }: (typeof stories)[number]) {
     await expect(this.page).toHaveURL(path);
     const index = stories.findIndex((story) => story.path === path);
     await expectCaseHeading(this.heading, index);
@@ -260,11 +369,13 @@ export class PortfolioPage {
     await expect(active).toHaveAttribute('aria-current', 'page');
     await expect(active).toHaveCSS('color', accent);
     await expect(this.main.getByRole('heading', { level: 2 })).toHaveText(sections);
+    await expect(this.main.locator('pre')).toHaveCount(blocks);
     const next = (index + 1) % stories.length;
     const link = this.main.locator('.next a');
     await expect(link).toBeVisible();
     await expect(link).toHaveAttribute('href', stories[next].path);
     await expect(link).toHaveText(`대표 사례 ${next + 1}`);
+    await expect(link).toHaveAccessibleName(`대표 사례 ${next + 1}`);
     await expect(this.main.locator('.next .nx')).toHaveText(stories[next].short);
   }
 
@@ -294,6 +405,7 @@ export class PortfolioPage {
   }
 
   async verifyCodeSamples({ blocks, attribution, notesAfter }: (typeof stories)[number]) {
+    if (!attribution || !notesAfter) throw new Error('Missing expected code attribution');
     const samples = this.main.locator('pre');
     await expect(samples).toHaveCount(blocks);
     const notes = this.main.getByText(attribution, { exact: true });

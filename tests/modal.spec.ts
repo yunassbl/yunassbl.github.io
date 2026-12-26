@@ -4,7 +4,9 @@ import {
   expectAccessible,
   expectApiTable,
   expectCaseHeading,
+  expectFilterTables,
   expectReleaseTable,
+  expectSalesTable,
   stories,
 } from './pages/portfolio';
 
@@ -119,7 +121,7 @@ test.describe('case dialog', () => {
     await home.expectScreen('career');
     await home.singleWheel(-100);
     await home.expectScreen('cases');
-    await home.expectCard(5);
+    await home.expectCard(stories.length);
     await home.tabs.nth(3).click();
     await expect(page).toHaveURL('/#career');
     await entry(page).click();
@@ -312,10 +314,15 @@ test.describe('case dialog', () => {
     await expect(page.locator('dialog')).toHaveCount(0);
   });
 
-  test('the filter dialog includes the full release results', async ({ page }) => {
+  test('the dialog cycles through seven cases with the tables for each case', async ({ page }) => {
     await openArticle(page);
-    await expectReleaseTable(dialog(page));
-    await expectApiTable(dialog(page));
+    const sheet = dialog(page);
+    const checks = [expectFilterTables, expectSalesTable, expectReleaseTable, expectApiTable];
+    for (const [index] of stories.entries()) {
+      if (index < checks.length) await checks[index](sheet);
+      await sheet.locator('.next a').click();
+      await expectArticle(page, (index + 1) % stories.length);
+    }
   });
 
   test('the open dialog keeps its actions and results readable after narrowing to 320px', async ({

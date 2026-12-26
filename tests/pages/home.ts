@@ -205,11 +205,6 @@ export class HomePage extends PortfolioPage {
       await expect(card.locator('.own dd')).toHaveText(/\S/);
       await expect(card.locator('.sl-main .small')).toHaveText(/\S/);
       await expect(card.locator('.story dd')).toHaveCount(3);
-      await expect(card.locator('.nums b')).toHaveText(story.facts.map(([value]) => value));
-      await expect(card.locator('.nums em')).toHaveText(story.facts.map(([, label]) => label));
-      await expect(card.locator('.nums span')).toHaveText(
-        story.facts.map(([, , explanation]) => explanation),
-      );
       await expect(card.getByRole('link')).toHaveAttribute('href', story.path);
     }
     const sales = this.cards.nth(1).locator('.story');
@@ -217,6 +212,35 @@ export class HomePage extends PortfolioPage {
     await expect(sales.locator('dd').nth(2)).toHaveText(
       /할인 전 청구액을 매출로.*예전 계산식.*수정을 요청.*58개.*스테이징과 운영 서버.*모두 통과/,
     );
+    const release = this.cards.nth(2);
+    await expect(release.locator('.own dd')).toHaveText(
+      '스테이징 전체 실행, 실패 재현과 원인 구분(데이터·코드)',
+    );
+    await expect(release.locator('.sl-main .small')).toHaveText('Playwright, 서버별 환경 파일');
+    await expect(release.locator('.story dt')).toHaveText(['한 일', '실패를 나눈 방법', '결과']);
+    await expect(release.locator('.story dd')).toHaveText([
+      /스테이징에서 하루 동안.*약 570건/,
+      /다시 돌려 재현.*데이터 문제인지 코드 문제인지/,
+      /800건 이상.*1건을 제외.*최종 실패는 0건/,
+    ]);
+    const api = this.cards.nth(3);
+    await expect(api.locator('.own dd')).toHaveText(
+      '방어 기준에 맞춘 테스트 설계, 결과 판정. 테스트 코드는 Codex와 작성',
+    );
+    await expect(api.locator('.sl-main .small')).toHaveText('Playwright API 테스트');
+    await expect(api.locator('.story dt')).toHaveText(['한 일', '확인한 범위', '결과']);
+    await expect(api.locator('.story dd')).toHaveText([
+      /전달받은 방어 기준.*막혀야 할 요청과 통과해야 할 요청.*직접 보내는 테스트/,
+      /조회 조건 111개.*API 17개.*가져갈 개수 104개.*목록 14곳.*접근 차단 11개.*226개/,
+      /막혀야 할 요청 20개가 통과.*고쳐 배포한 뒤.*기대한 대로/,
+    ]);
+    const pen = this.cards.nth(4).locator('.story');
+    await expect(pen.locator('dt')).toHaveText(['문제 1. 필기', '문제 2. 확대', '결과']);
+    await expect(pen.locator('dd')).toHaveText([
+      /첫 좌표를 보류.*점으로.*터치를 시작한 순간부터/,
+      /배경과 이미지의 좌표.*확대.*좌표 기준을 하나로/,
+      /iOS, Android 실기기.*앱 배포.*관련 문의는 들어오지/,
+    ]);
     await this.tabs.last().click();
     await this.expectCard(cardNames.length - 1);
     const others = this.cards.last();

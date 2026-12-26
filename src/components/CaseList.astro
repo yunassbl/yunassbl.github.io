@@ -60,7 +60,7 @@ const tabs = [...cases.map((c) => c.short), ui.other];
             </a>
           </div>
           <div class="sl-side">
-            {c.slug === 'pen-stroke' && <StrokeExample />}
+            {c.strokeProblem && <StrokeExample />}
             <dl class="story">
               {c.story.map(([title, body]) => (
                 <>
@@ -70,15 +70,6 @@ const tabs = [...cases.map((c) => c.short), ui.other];
               ))}
             </dl>
           </div>
-          <ul class="nums">
-            {c.facts.map(([value, name, detail]) => (
-              <li>
-                <b>{value}</b>
-                <em>{name}</em>
-                <span>{detail}</span>
-              </li>
-            ))}
-          </ul>
         </article>
       ))}
       <article class="slide others-slide" id={'slide-' + tabs.length}>

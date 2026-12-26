@@ -193,6 +193,14 @@
   .resume .dots li {
     break-inside: avoid;
   }
+  .resume .cases-list {
+    display: block;
+    columns: 2;
+    column-gap: 24pt;
+  }
+  .cases-list li {
+    margin-bottom: 4pt;
+  }
   a {
     text-decoration: none;
   }

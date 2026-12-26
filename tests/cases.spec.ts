@@ -1,62 +1,22 @@
 import { expect, test } from '@playwright/test';
 import { HomePage } from './pages/home';
-import { expectApiTable, expectReleaseTable, PortfolioPage, stories } from './pages/portfolio';
+import {
+  accent,
+  expectApiTable,
+  expectFilterTables,
+  expectReleaseTable,
+  expectSalesTable,
+  PortfolioPage,
+  stories,
+} from './pages/portfolio';
 
 test.use({ reducedMotion: 'reduce' });
 
-test('five featured stories precede the short cases', async ({ page }) => {
+test('seven featured stories precede the short cases', async ({ page }) => {
   const home = new HomePage(page);
   await home.openCases();
   await home.verifyCaseOrder();
 });
-
-for (const [width, height] of [
-  [1000, 900],
-  [1280, 700],
-]) {
-  test(`case metrics keep each value and label intact at ${width}×${height}`, async ({ page }) => {
-    await page.setViewportSize({ width, height });
-    const home = new HomePage(page);
-    await home.open('/#cases');
-    for (const [index, story] of stories.entries()) {
-      await home.tabs.nth(index).click();
-      await home.expectCard(index);
-      const metrics = home.cards.nth(index).locator('.nums > li');
-      await expect(metrics).toHaveCount(3);
-      const issues = await metrics.evaluateAll((cells) => {
-        const problems: string[] = [];
-        for (const cell of cells) {
-          const bounds = cell.getBoundingClientRect();
-          const measure = (tag: 'b' | 'em') => {
-            const node = cell.querySelector(tag)!;
-            const range = document.createRange();
-            range.selectNodeContents(node);
-            const box = range.getBoundingClientRect();
-            // Glyph boxes may overlap across lines. Compare their centers, not their edges.
-            const centers = Array.from(range.getClientRects())
-              .filter((r) => r.width && r.height)
-              .map((r) => r.top + r.height / 2);
-            const lineHeight = parseFloat(getComputedStyle(node).lineHeight);
-            if (!centers.length || Math.max(...centers) - Math.min(...centers) > lineHeight / 2) {
-              problems.push(`${node.textContent} must occupy one line`);
-            }
-            if (box.left < bounds.left - 1 || box.right > bounds.right + 1) {
-              problems.push(`${node.textContent} exceeds its column`);
-            }
-            return box;
-          };
-          const value = measure('b');
-          const label = measure('em');
-          if (label.top > value.top + value.height / 2 && Math.abs(label.left - bounds.left) > 1) {
-            problems.push(`${cell.querySelector('em')!.textContent} is indented on its own line`);
-          }
-        }
-        return problems;
-      });
-      expect(issues, story.short).toEqual([]);
-    }
-  });
-}
 
 for (const width of [320, 1440]) {
   test(`pen stroke diagrams line up on the home and article pages at ${width}px`, async ({
@@ -65,7 +25,7 @@ for (const width of [320, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const home = new HomePage(page);
     await home.open('/#cases');
-    if (width >= 1000) await home.cases.getByRole('tab', { name: '차트 필기' }).click();
+    if (width >= 1000) await home.cases.getByRole('tab', { name: '펜차트' }).click();
     await home.verifyStrokeComparison();
     const portfolio = new PortfolioPage(page);
     await portfolio.open('/cases/pen-stroke/');
@@ -73,17 +33,77 @@ for (const width of [320, 1440]) {
   });
 }
 
-test('release and API tables identify every result and fit a 320px screen', async ({ page }) => {
-  await page.setViewportSize({ width: 320, height: 812 });
+test('pen chart separates the causes and fixes for handwriting and zoom', async ({ page }) => {
   const portfolio = new PortfolioPage(page);
-  await portfolio.open(stories[0].path);
-  await expectReleaseTable(portfolio.main);
-  await expectApiTable(portfolio.main);
-  for (const table of await portfolio.main.getByRole('table').all()) {
-    expect(await table.evaluate((el) => el.getBoundingClientRect().right)).toBeLessThanOrEqual(320);
-  }
-  await portfolio.verifyLayout();
+  await portfolio.open('/cases/pen-stroke/');
+  const article = portfolio.main;
+  await expect(article.locator('h2, h3')).toHaveText([
+    '상황',
+    '문제 1. 빠르게 쓰면 점으로 바뀌던 획',
+    '원인',
+    '한 일',
+    '문제 2. 확대하면 엉뚱한 곳으로 가던 화면',
+    '원인',
+    '한 일',
+    '확인',
+    '결과',
+  ]);
+  await expect(article.getByRole('heading', { level: 3 })).toHaveText([
+    '원인',
+    '한 일',
+    '원인',
+    '한 일',
+  ]);
+  await expect(
+    article.getByText(
+      '다른 펜차트를 혼자 개발하셨던 팀장님께 이 부분을 어떻게 처리했는지 여쭤봤습니다.',
+    ),
+  ).toBeVisible();
+  await expect(
+    article.getByText(/필기, 화면 이동, 확대와 축소를 iOS와 Android 실기기/),
+  ).toBeVisible();
+  await expect(
+    article.getByText(
+      /CS팀에 앱 배포 내용을 안내.*펜차트 필기나 확대 관련 문의.*별다른 문제는 들어오지/,
+    ),
+  ).toBeVisible();
 });
+
+for (const [path, verify] of [
+  ['/cases/filter-api/', expectFilterTables],
+  ['/cases/sales-stats/', expectSalesTable],
+  ['/cases/release-check/', expectReleaseTable],
+  ['/cases/api-guard/', expectApiTable],
+] as const) {
+  test(`${path} lists each result and fits its tables on a 320px screen`, async ({ page }) => {
+    await page.setViewportSize({ width: 320, height: 812 });
+    const portfolio = new PortfolioPage(page);
+    await portfolio.open(path);
+    await verify(portfolio.main);
+    for (const table of await portfolio.main.getByRole('table').all()) {
+      const { left, right } = await table.evaluate((el) => el.getBoundingClientRect().toJSON());
+      expect(left).toBeGreaterThanOrEqual(0);
+      expect(right).toBeLessThanOrEqual(320);
+    }
+    for (const title of await portfolio.main.getByRole('heading', { level: 2 }).all()) {
+      await expect(title).toHaveCSS('color', accent);
+      await expect(title).toHaveCSS('border-top-width', '1px');
+    }
+    if (path === '/cases/filter-api/') {
+      const numbers = portfolio.main.getByRole('table').first().locator('td');
+      const misaligned = await numbers.evaluateAll((cells) =>
+        cells
+          .filter((cell) => {
+            const style = getComputedStyle(cell);
+            return style.whiteSpace !== 'nowrap' || style.textAlign !== 'right';
+          })
+          .map((cell) => cell.outerHTML),
+      );
+      expect(misaligned).toEqual([]);
+    }
+    await portfolio.verifyLayout();
+  });
+}
 
 test('sales statistics distinguish the billed amount from revenue after a discount', async ({
   page,
@@ -151,7 +171,7 @@ for (const [width, height] of [
   });
 }
 
-for (const story of stories) {
+for (const story of stories.filter(({ blocks }) => blocks > 0)) {
   test(`${story.path} labels the code source and scrolls each sample by keyboard at 320px`, async ({
     page,
   }) => {

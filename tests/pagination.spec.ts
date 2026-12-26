@@ -38,7 +38,7 @@ for (const viewport of [
       await home.expectScreen('intro');
     });
 
-    test('PageDown and PageUp traverse all six sections and six case cards in order', async ({
+    test('PageDown and PageUp traverse all six sections and eight case cards in order', async ({
       page,
     }) => {
       const home = new HomePage(page);

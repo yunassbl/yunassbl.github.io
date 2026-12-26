@@ -48,7 +48,7 @@ export class ResumePage extends PortfolioPage {
       /^조회 화면 14개의 검색 필터.*요청에서는 빠진 조건.*445개/,
       /^매출 통계.*할인 전 청구액을 매출로.*4~5곳의 계산식.*정기 배포 전에 수정 요청.*58개.*스테이징과 운영 서버.*모두 통과/,
       /^수정이 반영되지 않던 카드 수납.*로그와 요청 값.*카드사 값이 저장되지 않던 원인.*야간 핫픽스 뒤 다시 확인/,
-      '대량 조회 장애 뒤 들어간 방어 로직을 API 요청 테스트 226개로 검증',
+      '병원의 AI 대량 조회 시도에 맞춰 추가된 API 방어 로직을 테스트 226개로 검증',
       /^서버별로 나뉘어 있던 자동화 테스트/,
       /^태블릿 앱의 필기와 카메라/,
     ]);
@@ -64,7 +64,10 @@ export class ResumePage extends PortfolioPage {
       await expectJobDetails(job, index, view);
     }
     const links = this.main.locator('a[href^="/cases/"]');
-    const numbers = this.main.locator('.cases-list li b');
+    const list = this.main.locator('.cases-list');
+    await expect(list).toHaveCSS('display', view === 'print' ? 'block' : 'grid');
+    await expect(list).toHaveCSS('column-count', view === 'print' ? '2' : 'auto');
+    const numbers = list.locator('li b');
     await expect(numbers).toHaveText(stories.map((_, index) => `대표 사례 ${index + 1}`));
     await expect(numbers.first()).toHaveCSS('color', color);
     await expect(links).toHaveText(stories.map((story) => story.short));
@@ -81,8 +84,8 @@ export class ResumePage extends PortfolioPage {
       'AI',
     ]);
     await expect(this.main.locator('dd')).toHaveText([
-      'Playwright, Selenium IDE, ATAM',
-      'Appium, ATAM',
+      'Playwright, Selenium IDE',
+      'Appium',
       'Playwright, Postman',
       'k6, Playwright',
       'Sentry, Chrome DevTools, Grafana',

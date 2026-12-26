@@ -14,7 +14,20 @@ import { skills } from '../data/skills';
         <p class="desc">{skill.description}</p>
         <ul class="dots">
           {skill.tasks.map((task) => (
-            <li>{task}</li>
+            <li>
+              {typeof task === 'string' ? (
+                task
+              ) : (
+                <>
+                  {task.label}
+                  <ul class="sub">
+                    {task.items.map((item) => (
+                      <li>{item}</li>
+                    ))}
+                  </ul>
+                </>
+              )}
+            </li>
           ))}
         </ul>
       </div>

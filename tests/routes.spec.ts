@@ -9,7 +9,9 @@ for (const path of routes) {
     const portfolio = new PortfolioPage(page);
     await portfolio.open(path);
     await portfolio.verifyPreview();
-    await expect(page.locator('html')).not.toContainText('경계');
+    await expect(page.locator('html')).not.toContainText(
+      path === '/cases/sales-stats/' ? /경계(?!값)/ : '경계',
+    );
     await expect(page.locator('html')).not.toContainText(/WebdriverIO/i);
     await expect(page.locator('html')).not.toContainText(/두 배|테스트 데이터 중복|남은 회귀/);
     if (path === '/') {
@@ -23,12 +25,10 @@ for (const path of routes) {
       );
     }
     if (path === '/resume/') await expect(portfolio.main.locator('.sum')).toHaveText(summary);
-    if (path === '/cases/sales-stats/') {
-      const lead = portfolio.main.locator('.lead');
-      await expect(lead).toHaveText(
-        /할인 전 금액을 매출로 잡던 예전 계산식.*정기 배포 전에 수정을 요청/,
-      );
-      const description = await lead.innerText();
+    const story = stories.find((item) => item.path === path);
+    if (story) {
+      const { description } = story;
+      await expect(portfolio.main.locator('.lead')).toHaveText(description);
       await expect(page.locator('meta[name="description"]')).toHaveAttribute(
         'content',
         description,
@@ -96,7 +96,7 @@ test('all internal links and fragments resolve, including cross-page links', asy
   }
 });
 
-test('the next link visits all five stories and returns to the first', async ({ page }) => {
+test('the next link visits all seven stories and returns to the first', async ({ page }) => {
   const portfolio = new PortfolioPage(page);
   await portfolio.open(stories[0].path);
   for (const story of stories) {
@@ -115,10 +115,16 @@ test('the next link visits all five stories and returns to the first', async ({ 
 test('the story menu lands on the selected article', async ({ page }) => {
   const portfolio = new PortfolioPage(page);
   await portfolio.open(stories[0].path);
+  await expect(portfolio.navigation).toHaveAccessibleName('대표 사례');
   const links = portfolio.navigation.getByRole('link');
   expect(
     await links.evaluateAll((items) => items.map((link) => link.getAttribute('href'))),
   ).toEqual(stories.map((story) => story.path));
+  for (const [index, story] of stories.entries()) {
+    await expect(links.nth(index)).toHaveAccessibleName(
+      new RegExp(`^대표 사례 ${index + 1}\\s*${story.short}$`),
+    );
+  }
   for (const story of [...stories.slice(1), stories[0]]) {
     await portfolio.navigation.getByRole('link', { name: new RegExp(story.short) }).click();
     await portfolio.verifyStory(story);

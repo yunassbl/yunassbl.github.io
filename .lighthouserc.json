@@ -5,10 +5,12 @@
       "url": [
         "http://localhost/",
         "http://localhost/cases/filter-api/",
-        "http://localhost/cases/pen-stroke/",
-        "http://localhost/cases/camera-state/",
         "http://localhost/cases/sales-stats/",
+        "http://localhost/cases/release-check/",
+        "http://localhost/cases/api-guard/",
+        "http://localhost/cases/pen-stroke/",
         "http://localhost/cases/one-suite/",
+        "http://localhost/cases/camera-state/",
         "http://localhost/resume/"
       ],
       "numberOfRuns": 3,
