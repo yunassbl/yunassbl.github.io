@@ -118,25 +118,25 @@ await expect(list.row(fixture.customer)).toBeVisible();  <span class="c">// 결�
 <table class="tally count">
   <thead><tr><th scope="col">조회 화면</th><th scope="col">기본 필터</th><th scope="col">고객 정보</th><th scope="col">메뉴별 상세</th><th scope="col">합계</th></tr></thead>
   <tbody>
-    <tr><th scope="row">예약</th><td>3</td><td>18</td><td>16</td><td>37</td></tr>
-    <tr><th scope="row">접수</th><td>3</td><td>18</td><td>12</td><td>33</td></tr>
-    <tr><th scope="row">상담</th><td>3</td><td>18</td><td>11</td><td>32</td></tr>
-    <tr><th scope="row">진료</th><td>3</td><td>18</td><td>10</td><td>31</td></tr>
-    <tr><th scope="row">고객</th><td>3</td><td>–</td><td>19</td><td>22</td></tr>
-    <tr><th scope="row">간호</th><td>3</td><td>18</td><td>9</td><td>30</td></tr>
-    <tr><th scope="row">수술간호</th><td>3</td><td>18</td><td>9</td><td>30</td></tr>
-    <tr><th scope="row">수납 (청구일 기준)</th><td>3</td><td>18</td><td>16</td><td>37</td></tr>
-    <tr><th scope="row">수납 (수납일 기준)</th><td>3</td><td>18</td><td>18</td><td>39</td></tr>
-    <tr><th scope="row">시/수술 등록</th><td>3</td><td>18</td><td>10</td><td>31</td></tr>
-    <tr><th scope="row">시/수술 내역</th><td>3</td><td>18</td><td>9</td><td>30</td></tr>
-    <tr><th scope="row">피부관리</th><td>3</td><td>18</td><td>9</td><td>30</td></tr>
-    <tr><th scope="row">멤버십 등록</th><td>3</td><td>18</td><td>11</td><td>32</td></tr>
-    <tr><th scope="row">멤버십 상세</th><td>3</td><td>18</td><td>10</td><td>31</td></tr>
+    <tr><th scope="row">조회 화면 1</th><td>3</td><td>18</td><td>16</td><td>37</td></tr>
+    <tr><th scope="row">조회 화면 2</th><td>3</td><td>18</td><td>12</td><td>33</td></tr>
+    <tr><th scope="row">조회 화면 3</th><td>3</td><td>18</td><td>11</td><td>32</td></tr>
+    <tr><th scope="row">조회 화면 4</th><td>3</td><td>18</td><td>10</td><td>31</td></tr>
+    <tr><th scope="row">조회 화면 5</th><td>3</td><td>–</td><td>19</td><td>22</td></tr>
+    <tr><th scope="row">조회 화면 6</th><td>3</td><td>18</td><td>9</td><td>30</td></tr>
+    <tr><th scope="row">조회 화면 7</th><td>3</td><td>18</td><td>9</td><td>30</td></tr>
+    <tr><th scope="row">조회 화면 8</th><td>3</td><td>18</td><td>16</td><td>37</td></tr>
+    <tr><th scope="row">조회 화면 9</th><td>3</td><td>18</td><td>18</td><td>39</td></tr>
+    <tr><th scope="row">조회 화면 10</th><td>3</td><td>18</td><td>10</td><td>31</td></tr>
+    <tr><th scope="row">조회 화면 11</th><td>3</td><td>18</td><td>9</td><td>30</td></tr>
+    <tr><th scope="row">조회 화면 12</th><td>3</td><td>18</td><td>9</td><td>30</td></tr>
+    <tr><th scope="row">조회 화면 13</th><td>3</td><td>18</td><td>11</td><td>32</td></tr>
+    <tr><th scope="row">조회 화면 14</th><td>3</td><td>18</td><td>10</td><td>31</td></tr>
   </tbody>
   <tfoot><tr><th scope="row">14개 화면</th><td>42</td><td>234</td><td>169</td><td>445</td></tr></tfoot>
 </table>
 
-<p class="dim small">화면마다 기본 흐름을 확인하는 테스트도 1개씩(14개) 따로 있습니다. 필터 445개는 대규모 배포 전 하루 동안 다시 돌린 조회 필터 회귀(대표 사례 3)와 같은 묶음입니다.</p>
+<p class="dim small">화면마다 기본 흐름을 확인하는 테스트도 1개씩(14개) 따로 있습니다. 필터 445개는 대규모 배포 전 하루 동안 다시 돌린 조회 필터 회귀(대표 사례 4)와 같은 묶음입니다.</p>
 
 필터와 함께 확인한 것도 있습니다.
 

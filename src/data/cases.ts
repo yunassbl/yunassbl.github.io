@@ -22,10 +22,10 @@ const articles = import.meta.glob<MarkdownInstance<CaseContent>>('../content/cas
 const order = [
   'filter-api',
   'sales-stats',
-  'release-check',
   'api-guard',
-  'pen-stroke',
+  'release-check',
   'one-suite',
+  'pen-stroke',
   'camera-state',
 ];
 

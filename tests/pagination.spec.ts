@@ -128,6 +128,11 @@ for (const [width, height] of [
         await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
       });
       await expect(page.locator('html')).toHaveClass(/\bpaged\b/);
+      // The last tab can extend into the arrow controls without changing the section height.
+      const tabs = home.cases.getByRole('tablist');
+      expect(await tabs.evaluate((bar) => bar.scrollWidth - bar.clientWidth)).toBeLessThanOrEqual(
+        0,
+      );
     });
   }
 }

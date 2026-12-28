@@ -10,7 +10,7 @@ test('eight case tabs fit below the title until 1280px and beside it from 1280px
   const home = new HomePage(page);
   await home.openCases();
   await expect(home.tabs).toHaveCount(8);
-  for (const width of [1000, 1024, 1100, 1200, 1279, 1280, 1440]) {
+  for (const width of [1000, 1024, 1100, 1200, 1279, 1280, 1366, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     const layout = await home.cases.locator('.deck-head').evaluate((head) => {
       const bar = head.querySelector('.tabbar')!;

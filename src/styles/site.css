@@ -996,6 +996,7 @@ pre .a {
   font-weight: 400;
   font-size: 14px;
 }
+.tally.count tbody th,
 .tally.count td,
 .tally td:nth-child(2) {
   white-space: nowrap;

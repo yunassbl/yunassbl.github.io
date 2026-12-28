@@ -212,18 +212,7 @@ export class HomePage extends PortfolioPage {
     await expect(sales.locator('dd').nth(2)).toHaveText(
       /할인 전 청구액을 매출로.*예전 계산식.*수정을 요청.*58개.*스테이징과 운영 서버.*모두 통과/,
     );
-    const release = this.cards.nth(2);
-    await expect(release.locator('.own dd')).toHaveText(
-      '스테이징 전체 실행, 실패 재현과 원인 구분(데이터·코드)',
-    );
-    await expect(release.locator('.sl-main .small')).toHaveText('Playwright, 서버별 환경 파일');
-    await expect(release.locator('.story dt')).toHaveText(['한 일', '실패를 나눈 방법', '결과']);
-    await expect(release.locator('.story dd')).toHaveText([
-      /스테이징에서 하루 동안.*약 570건/,
-      /다시 돌려 재현.*데이터 문제인지 코드 문제인지/,
-      /800건 이상.*1건을 제외.*최종 실패는 0건/,
-    ]);
-    const api = this.cards.nth(3);
+    const api = this.cards.nth(2);
     await expect(api.locator('.own dd')).toHaveText(
       '방어 기준에 맞춘 테스트 설계, 결과 판정. 테스트 코드는 Codex와 작성',
     );
@@ -234,7 +223,18 @@ export class HomePage extends PortfolioPage {
       /조회 조건 111개.*API 17개.*가져갈 개수 104개.*목록 14곳.*접근 차단 11개.*226개/,
       /막혀야 할 요청 20개가 통과.*고쳐 배포한 뒤.*기대한 대로/,
     ]);
-    const pen = this.cards.nth(4).locator('.story');
+    const release = this.cards.nth(3);
+    await expect(release.locator('.own dd')).toHaveText(
+      '스테이징 전체 실행, 실패 재현과 원인 구분(데이터·코드)',
+    );
+    await expect(release.locator('.sl-main .small')).toHaveText('Playwright E2E, 서버별 환경 파일');
+    await expect(release.locator('.story dt')).toHaveText(['한 일', '실패를 나눈 방법', '결과']);
+    await expect(release.locator('.story dd')).toHaveText([
+      /E2E 자동화.*스테이징에서 하루 동안.*약 570건/,
+      /조회 필터 445개 중 처음 실패한 14건.*기준 데이터 변경 9건.*다시 돌리면 통과하는 5건.*코드 문제는 0건/,
+      /800건 이상.*1건을 제외.*최종 실패는 0건/,
+    ]);
+    const pen = this.cards.nth(5).locator('.story');
     await expect(pen.locator('dt')).toHaveText(['문제 1. 필기', '문제 2. 확대', '결과']);
     await expect(pen.locator('dd')).toHaveText([
       /첫 좌표를 보류.*점으로.*터치를 시작한 순간부터/,

@@ -317,7 +317,7 @@ test.describe('case dialog', () => {
   test('the dialog cycles through seven cases with the tables for each case', async ({ page }) => {
     await openArticle(page);
     const sheet = dialog(page);
-    const checks = [expectFilterTables, expectSalesTable, expectReleaseTable, expectApiTable];
+    const checks = [expectFilterTables, expectSalesTable, expectApiTable, expectReleaseTable];
     for (const [index] of stories.entries()) {
       if (index < checks.length) await checks[index](sheet);
       await sheet.locator('.next a').click();

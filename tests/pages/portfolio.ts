@@ -40,16 +40,6 @@ export const stories = [
     notesAfter: [1],
   },
   {
-    path: '/cases/release-check/',
-    short: '배포 전 회귀',
-    situation: /조회 리뉴얼 다음.*Flask에서 FastAPI로.*대규모 배포.*일부 메뉴만.*QA는 저 혼자/,
-    heading: '백엔드 전환 배포 전, 하루 동안 다시 돌린 회귀 테스트',
-    description:
-      '백엔드 API를 Flask에서 FastAPI로 옮기는 대규모 배포 전에, 개발·테스트 서버에서 만든 자동화 약 570건을 실제 데이터가 옮겨진 스테이징에서 하루 동안 다시 돌렸습니다.',
-    sections: ['상황', '한 일', '실패를 나눈 방법', '결과'],
-    blocks: 0,
-  },
-  {
     path: '/cases/api-guard/',
     short: 'API 방어',
     situation: /병원에서 AI로.*만 건 단위.*서버가 느려.*예약 변경이 저장되지 않아.*방어 로직/,
@@ -58,6 +48,29 @@ export const stories = [
       '병원에서 AI로 데이터를 대량으로 가져가려는 시도 때문에 서버가 느려진 뒤, 백엔드에 방어 로직이 들어갔습니다. 전달받은 기준에 맞춰 막혀야 할 요청과 통과할 요청을 API에 직접 보내 확인했습니다.',
     sections: ['상황', '테스트 설계', '확인한 범위', '결과'],
     blocks: 0,
+  },
+  {
+    path: '/cases/release-check/',
+    short: 'E2E 통합 테스트',
+    situation:
+      /조회 리뉴얼 다음.*Flask에서 FastAPI로.*대규모 배포.*화면에서 하는 일은 같아야.*사용자가 쓰는 화면 단위.*QA는 저 혼자/,
+    heading: '백엔드 전환 배포 전, E2E 자동화로 다시 확인한 통합 테스트',
+    description:
+      '백엔드가 Flask에서 FastAPI로 바뀌어도 병원 직원이 화면에서 하는 일은 그대로여야 합니다. 배포 전에 화면 단위 E2E 자동화 약 570건을, 실제 데이터가 옮겨진 스테이징에서 하루 동안 다시 돌렸습니다.',
+    sections: ['상황', 'E2E로 확인한 이유', '한 일', '실패를 나눈 방법', '결과'],
+    blocks: 0,
+  },
+  {
+    path: '/cases/one-suite/',
+    short: '자동화 구조',
+    situation: /테스트, 스테이징, 운영.*세 곳/,
+    heading: '서버마다 따로 짜던 테스트를 하나로 합친 자동화 구조',
+    description:
+      '서버마다 시나리오를 따로 두면 화면이 바뀔 때마다 같은 수정을 여러 번 해야 했습니다. 시나리오는 하나만 두고 서버마다 다른 부분만 나눠 처리했습니다.',
+    sections: ['처음 구조', '한계', '다시 설계', '서버마다 다른 부분 맞추기', '결과'],
+    blocks: 2,
+    attribution: testExample,
+    notesAfter: [2],
   },
   {
     path: '/cases/pen-stroke/',
@@ -76,18 +89,6 @@ export const stories = [
     blocks: 2,
     attribution: appExample,
     notesAfter: [1, 2],
-  },
-  {
-    path: '/cases/one-suite/',
-    short: '자동화 구조',
-    situation: /테스트, 스테이징, 운영.*세 곳/,
-    heading: '서버마다 따로 짜던 테스트를 하나로 합친 자동화 구조',
-    description:
-      '서버마다 시나리오를 따로 두면 화면이 바뀔 때마다 같은 수정을 여러 번 해야 했습니다. 시나리오는 하나만 두고 서버마다 다른 부분만 나눠 처리했습니다.',
-    sections: ['처음 구조', '한계', '다시 설계', '서버마다 다른 부분 맞추기', '결과'],
-    blocks: 2,
-    attribution: testExample,
-    notesAfter: [2],
   },
   {
     path: '/cases/camera-state/',
@@ -156,26 +157,26 @@ export async function expectFilterTables(article: Locator) {
     tables.first(),
     ['조회 화면', '기본 필터', '고객 정보', '메뉴별 상세', '합계'],
     [
-      ['예약', '3', '18', '16', '37'],
-      ['접수', '3', '18', '12', '33'],
-      ['상담', '3', '18', '11', '32'],
-      ['진료', '3', '18', '10', '31'],
-      ['고객', '3', '–', '19', '22'],
-      ['간호', '3', '18', '9', '30'],
-      ['수술간호', '3', '18', '9', '30'],
-      ['수납 (청구일 기준)', '3', '18', '16', '37'],
-      ['수납 (수납일 기준)', '3', '18', '18', '39'],
-      ['시/수술 등록', '3', '18', '10', '31'],
-      ['시/수술 내역', '3', '18', '9', '30'],
-      ['피부관리', '3', '18', '9', '30'],
-      ['멤버십 등록', '3', '18', '11', '32'],
-      ['멤버십 상세', '3', '18', '10', '31'],
+      ['조회 화면 1', '3', '18', '16', '37'],
+      ['조회 화면 2', '3', '18', '12', '33'],
+      ['조회 화면 3', '3', '18', '11', '32'],
+      ['조회 화면 4', '3', '18', '10', '31'],
+      ['조회 화면 5', '3', '–', '19', '22'],
+      ['조회 화면 6', '3', '18', '9', '30'],
+      ['조회 화면 7', '3', '18', '9', '30'],
+      ['조회 화면 8', '3', '18', '16', '37'],
+      ['조회 화면 9', '3', '18', '18', '39'],
+      ['조회 화면 10', '3', '18', '10', '31'],
+      ['조회 화면 11', '3', '18', '9', '30'],
+      ['조회 화면 12', '3', '18', '9', '30'],
+      ['조회 화면 13', '3', '18', '11', '32'],
+      ['조회 화면 14', '3', '18', '10', '31'],
     ],
     ['14개 화면', '42', '234', '169', '445'],
   );
   await expect(
     article.getByText(
-      /기본 흐름.*1개씩\(14개\).*필터 445개.*조회 필터 회귀\(대표 사례 3\).*같은 묶음/,
+      /기본 흐름.*1개씩\(14개\).*필터 445개.*조회 필터 회귀\(대표 사례 4\).*같은 묶음/,
     ),
   ).toBeVisible();
   await expectTable(
@@ -196,21 +197,24 @@ export async function expectSalesTable(article: Locator) {
       '통계 API가 Flask에서 FastAPI로 바뀌면서 통계 전체를 다시 확인해야 했습니다.',
     ),
   ).toBeVisible();
+  await expect(
+    article.getByText('매출 외의 다른 통계 화면에서도 같은 방식으로 테스트한 결과입니다.'),
+  ).toBeVisible();
   await expectTable(
     article.getByRole('table'),
     ['통계 화면', '테스트'],
     [
-      ['매출 통계 (청구일 기준)', '2'],
-      ['최초 내원경로별 매출 현황', '9'],
-      ['내원경로 전환 현황', '4'],
-      ['신규 고객 등록 현황', '9'],
-      ['신규 고객 특성 (연령대)', '6'],
-      ['고객별 통계', '2'],
-      ['국가·지역별 통계', '2'],
-      ['상담사별 통계', '2'],
-      ['의사별 시/수술 통계', '2'],
-      ['시/수술 카테고리별 통계', '2'],
-      ['소개자별 통계', '1'],
+      ['통계 화면 1', '2'],
+      ['통계 화면 2', '9'],
+      ['통계 화면 3', '4'],
+      ['통계 화면 4', '9'],
+      ['통계 화면 5', '6'],
+      ['통계 화면 6', '2'],
+      ['통계 화면 7', '2'],
+      ['통계 화면 8', '2'],
+      ['통계 화면 9', '2'],
+      ['통계 화면 10', '2'],
+      ['통계 화면 11', '1'],
       ['조회 기간 제한 경계값', '17'],
     ],
     ['합계', '58'],
@@ -219,12 +223,25 @@ export async function expectSalesTable(article: Locator) {
 
 export async function expectReleaseTable(article: Locator) {
   await expect(
+    article.getByText('Playwright E2E, 서버별 환경 파일', { exact: true }),
+  ).toBeVisible();
+  await expect(
     article.getByText(
       /조회 리뉴얼이 정기 배포로 나간 뒤.*Flask에서 FastAPI로.*일부 메뉴만.*QA는 저 혼자/,
     ),
   ).toBeVisible();
   await expect(
-    article.getByText(/스테이징 서버에서 하루 동안.*같은 시나리오.*구조\(대표 사례 6\)/),
+    article.getByRole('heading', { level: 2, name: 'E2E로 확인한 이유', exact: true }),
+  ).toBeVisible();
+  await expect(
+    article.getByText(
+      /API 응답을 하나씩.*화면에서 조건을 고르고 저장하고 결과를 비교하는 E2E 자동화.*화면, 요청, 저장된 값.*메뉴가 서로 연결된 부분/,
+    ),
+  ).toBeVisible();
+  await expect(
+    article.getByText(
+      /E2E 자동화.*스테이징 서버에서 하루 동안.*같은 시나리오.*구조\(대표 사례 5\)/,
+    ),
   ).toBeVisible();
   await expectTable(
     article.getByRole('table'),
@@ -246,6 +263,23 @@ export async function expectReleaseTable(article: Locator) {
   await expect(
     article.getByText(/혼자 다시 돌려 재현.*데이터 문제인지 코드 문제인지/),
   ).toBeVisible();
+  await expect(
+    article.getByText('조회 필터 445개를 처음 돌렸을 때 14건이 실패했습니다.'),
+  ).toBeVisible();
+  const failures = article.locator('.pairs').filter({ hasText: '실패 원인' });
+  await expect(failures).toBeVisible();
+  await expect(failures.locator('li span:first-child')).toHaveText([
+    '실패 원인',
+    '기준 데이터가 바뀜 (9건)',
+    '실행 중에 고친 데이터, 서버 지연 (5건)',
+    '코드 문제',
+  ]);
+  await expect(failures.locator('li span:last-child')).toHaveText([
+    '처리',
+    '통계 테스트를 위해 기준 고객에 새 값을 넣은 뒤, 값이 없다는 전제로 짠 화면 5개의 테스트가 맞지 않게 됨. 기대값을 새 데이터에 맞춰 고친 뒤 9건 통과',
+    '다시 돌려 통과',
+    '0건',
+  ]);
   await expect(article.getByText(/800건 이상 실행.*1건을 제외.*최종 실패는 0건/)).toBeVisible();
 }
 

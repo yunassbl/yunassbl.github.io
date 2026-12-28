@@ -78,7 +78,7 @@ expect(billed, '시술 A 청구액').toBe(price * 2);  <span class="c">// 같은
 
 ## 결과
 
-수정된 뒤 다시 돌려 스테이징과 운영 서버에서 58개가 모두 통과했습니다. 매출 외에 내원 경로, 상담사, 의사, 고객, 지역별 통계도 포함한 결과입니다.
+수정된 뒤 다시 돌려 스테이징과 운영 서버에서 58개가 모두 통과했습니다. 매출 외의 다른 통계 화면에서도 같은 방식으로 테스트한 결과입니다.
 
 ## 자동화 테스트 수
 
@@ -87,17 +87,17 @@ expect(billed, '시술 A 청구액').toBe(price * 2);  <span class="c">// 같은
 <table class="tally">
   <thead><tr><th scope="col">통계 화면</th><th scope="col">테스트</th></tr></thead>
   <tbody>
-    <tr><th scope="row">매출 통계 (청구일 기준)</th><td>2</td></tr>
-    <tr><th scope="row">최초 내원경로별 매출 현황</th><td>9</td></tr>
-    <tr><th scope="row">내원경로 전환 현황</th><td>4</td></tr>
-    <tr><th scope="row">신규 고객 등록 현황</th><td>9</td></tr>
-    <tr><th scope="row">신규 고객 특성 (연령대)</th><td>6</td></tr>
-    <tr><th scope="row">고객별 통계</th><td>2</td></tr>
-    <tr><th scope="row">국가·지역별 통계</th><td>2</td></tr>
-    <tr><th scope="row">상담사별 통계</th><td>2</td></tr>
-    <tr><th scope="row">의사별 시/수술 통계</th><td>2</td></tr>
-    <tr><th scope="row">시/수술 카테고리별 통계</th><td>2</td></tr>
-    <tr><th scope="row">소개자별 통계</th><td>1</td></tr>
+    <tr><th scope="row">통계 화면 1</th><td>2</td></tr>
+    <tr><th scope="row">통계 화면 2</th><td>9</td></tr>
+    <tr><th scope="row">통계 화면 3</th><td>4</td></tr>
+    <tr><th scope="row">통계 화면 4</th><td>9</td></tr>
+    <tr><th scope="row">통계 화면 5</th><td>6</td></tr>
+    <tr><th scope="row">통계 화면 6</th><td>2</td></tr>
+    <tr><th scope="row">통계 화면 7</th><td>2</td></tr>
+    <tr><th scope="row">통계 화면 8</th><td>2</td></tr>
+    <tr><th scope="row">통계 화면 9</th><td>2</td></tr>
+    <tr><th scope="row">통계 화면 10</th><td>2</td></tr>
+    <tr><th scope="row">통계 화면 11</th><td>1</td></tr>
     <tr><th scope="row">조회 기간 제한 경계값</th><td>17</td></tr>
   </tbody>
   <tfoot><tr><th scope="row">합계</th><td>58</td></tr></tfoot>

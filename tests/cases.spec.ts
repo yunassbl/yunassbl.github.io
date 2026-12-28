@@ -69,11 +69,24 @@ test('pen chart separates the causes and fixes for handwriting and zoom', async 
   ).toBeVisible();
 });
 
+for (const path of ['/cases/filter-api/', '/cases/sales-stats/']) {
+  test(`${path} keeps product menu names out of the tables and surrounding copy`, async ({
+    page,
+  }) => {
+    const portfolio = new PortfolioPage(page);
+    await portfolio.open(path);
+    // Check the entire document, including prose outside the numbered rows.
+    await expect(page.locator('html')).not.toContainText(
+      /수술\s*간호|피부\s*관리|소개자\s*별|국가\s*[·ㆍ]\s*지역\s*별/,
+    );
+  });
+}
+
 for (const [path, verify] of [
   ['/cases/filter-api/', expectFilterTables],
   ['/cases/sales-stats/', expectSalesTable],
-  ['/cases/release-check/', expectReleaseTable],
   ['/cases/api-guard/', expectApiTable],
+  ['/cases/release-check/', expectReleaseTable],
 ] as const) {
   test(`${path} lists each result and fits its tables on a 320px screen`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 812 });
@@ -90,7 +103,19 @@ for (const [path, verify] of [
       await expect(title).toHaveCSS('border-top-width', '1px');
     }
     if (path === '/cases/filter-api/') {
-      const numbers = portfolio.main.getByRole('table').first().locator('td');
+      const counts = portfolio.main.getByRole('table').first();
+      const labels = counts.locator('tbody th');
+      const wrapped = await labels.evaluateAll((cells) =>
+        cells
+          .filter((cell) => {
+            const range = document.createRange();
+            range.selectNodeContents(cell);
+            return range.getClientRects().length > 1;
+          })
+          .map((cell) => cell.textContent),
+      );
+      expect(wrapped).toEqual([]);
+      const numbers = counts.locator('td');
       const misaligned = await numbers.evaluateAll((cells) =>
         cells
           .filter((cell) => {
