@@ -7,7 +7,7 @@ export const cardNames = [...stories.map(({ short }) => short), '다른 사례']
 export const companies = [
   {
     name: 'GC메디아이',
-    work: 'Playwright 웹 자동화 테스트 911개',
+    work: 'Playwright 테스트 1,162개',
     projects: [
       {
         name: 'UNOCARE CRM',
@@ -15,7 +15,7 @@ export const companies = [
         description:
           '병원용 CRM 서비스. 웹, 모바일 웹, 앱, 어드민의 유일한 QA로 테스트부터 배포 확인까지 담당',
         tasks: [
-          /Playwright.*911개.*통계/,
+          'Playwright 테스트 1,162개를 서버별 사본 없이 하나의 구조로 구축. 조회와 통계 값까지 비교',
           /Appium.*Galaxy Tab/,
           /API 응답 상태와 값.*잘못된 조회 요청과 비정상 접근은 막히고 정상 요청은 통과/,
           /k6.*3,000개.*1,000건/,
@@ -220,19 +220,26 @@ export class HomePage extends PortfolioPage {
     await expect(api.locator('.story dt')).toHaveText(['한 일', '확인한 범위', '결과']);
     await expect(api.locator('.story dd')).toHaveText([
       /전달받은 방어 기준.*막혀야 할 요청과 통과해야 할 요청.*직접 보내는 테스트/,
-      /조회 조건 111개.*API 17개.*가져갈 개수 104개.*목록 14곳.*접근 차단 11개.*226개/,
+      /조회 조건 111개.*API 17개.*가져갈 개수 104개.*목록 14곳.*접근 차단 11개.*요청 횟수 제한 54개.*280개/,
       /막혀야 할 요청 20개가 통과.*고쳐 배포한 뒤.*기대한 대로/,
     ]);
     const release = this.cards.nth(3);
     await expect(release.locator('.own dd')).toHaveText(
-      '스테이징 전체 실행, 실패 재현과 원인 구분(데이터·코드)',
+      'E2E 시나리오 설계, 서버별 실행, 실패 재현과 원인 구분(데이터·코드)',
     );
     await expect(release.locator('.sl-main .small')).toHaveText('Playwright E2E, 서버별 환경 파일');
-    await expect(release.locator('.story dt')).toHaveText(['한 일', '실패를 나눈 방법', '결과']);
+    await expect(release.locator('.story dt')).toHaveText(['배포마다', '대규모 배포 전', '결과']);
     await expect(release.locator('.story dd')).toHaveText([
-      /E2E 자동화.*스테이징에서 하루 동안.*약 570건/,
-      /조회 필터 445개 중 처음 실패한 14건.*기준 데이터 변경 9건.*다시 돌리면 통과하는 5건.*코드 문제는 0건/,
+      /테스트 서버에서 이번 배포 내용을 시나리오로.*배포 전 스테이징에서 전체.*배포 후 운영 서버/,
+      /백엔드를 FastAPI로.*스테이징에서 조회, 권한, 통계, 엑셀까지 약 570건.*하루 동안/,
       /800건 이상.*1건을 제외.*최종 실패는 0건/,
+    ]);
+    const automation = this.cards.nth(4).locator('.story');
+    await expect(automation.locator('dt')).toHaveText(['문제', '한 일', '결과']);
+    await expect(automation.locator('dd')).toHaveText([
+      /같은 시나리오 32개.*서버별로 세 벌씩/,
+      /시나리오는 하나만.*서버별 환경 파일.*조건 분기와 반복/,
+      /서버 이름만 바꿔 같은 시나리오.*로케이터와 설정값/,
     ]);
     const pen = this.cards.nth(5).locator('.story');
     await expect(pen.locator('dt')).toHaveText(['문제 1. 필기', '문제 2. 확대', '결과']);

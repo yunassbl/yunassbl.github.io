@@ -46,18 +46,25 @@ export const stories = [
     heading: 'AI 대량 조회에 맞춰 추가된 API 방어 로직 검증',
     description:
       '병원에서 AI로 데이터를 대량으로 가져가려는 시도 때문에 서버가 느려진 뒤, 백엔드에 방어 로직이 들어갔습니다. 전달받은 기준에 맞춰 막혀야 할 요청과 통과할 요청을 API에 직접 보내 확인했습니다.',
-    sections: ['상황', '테스트 설계', '확인한 범위', '결과'],
+    sections: ['상황', '테스트 설계', '확인한 범위', '결과', '이후 들어간 요청 횟수 제한'],
     blocks: 0,
   },
   {
     path: '/cases/release-check/',
     short: 'E2E 통합 테스트',
     situation:
-      /조회 리뉴얼 다음.*Flask에서 FastAPI로.*대규모 배포.*화면에서 하는 일은 같아야.*사용자가 쓰는 화면 단위.*QA는 저 혼자/,
-    heading: '백엔드 전환 배포 전, E2E 자동화로 다시 확인한 통합 테스트',
+      /QA는 저 혼자.*많은 화면을 빠르고 정확하게.*병원 직원이 화면에서 하는 일.*E2E 자동화.*배포마다 서버별로/,
+    heading: '화면에서 하는 일을 그대로 따라가는 E2E 통합 테스트',
     description:
-      '백엔드가 Flask에서 FastAPI로 바뀌어도 병원 직원이 화면에서 하는 일은 그대로여야 합니다. 배포 전에 화면 단위 E2E 자동화 약 570건을, 실제 데이터가 옮겨진 스테이징에서 하루 동안 다시 돌렸습니다.',
-    sections: ['상황', 'E2E로 확인한 이유', '한 일', '실패를 나눈 방법', '결과'],
+      'QA를 혼자 맡으면서, 많은 화면을 빠르고 정확하게 확인하려고 화면 단위 E2E 자동화를 만들었습니다. 배포마다 개발 서버부터 운영 서버까지 차례로 돌렸고, 백엔드를 바꾸는 대규모 배포 전에는 스테이징에서 약 570건을 하루 동안 다시 돌렸습니다.',
+    sections: [
+      '상황',
+      'E2E로 만든 이유',
+      '배포마다 돌린 순서',
+      '대규모 배포 전',
+      '실패를 나눈 방법',
+      '결과',
+    ],
     blocks: 0,
   },
   {
@@ -222,25 +229,47 @@ export async function expectSalesTable(article: Locator) {
 }
 
 export async function expectReleaseTable(article: Locator) {
-  await expect(
-    article.getByText('Playwright E2E, 서버별 환경 파일', { exact: true }),
-  ).toBeVisible();
+  await expect(article.locator('.facts dt')).toHaveText(['맡은 일', '환경', '기술']);
+  await expect(article.locator('.facts dd:visible')).toHaveText([
+    'E2E 시나리오 설계, 서버별 실행, 실패 재현과 원인 구분(데이터·코드)',
+    '병원용 CRM 웹, 개발·테스트·스테이징·운영 서버',
+    'Playwright E2E, 서버별 환경 파일',
+  ]);
   await expect(
     article.getByText(
-      /조회 리뉴얼이 정기 배포로 나간 뒤.*Flask에서 FastAPI로.*일부 메뉴만.*QA는 저 혼자/,
+      /QA는 저 혼자.*화면과 기능이 서로 연결.*병원 직원이 화면에서 하는 일.*E2E 자동화.*배포마다 서버별.*대표 사례 5/,
     ),
   ).toBeVisible();
   await expect(
-    article.getByRole('heading', { level: 2, name: 'E2E로 확인한 이유', exact: true }),
+    article.getByRole('heading', { level: 2, name: 'E2E로 만든 이유', exact: true }),
   ).toBeVisible();
   await expect(
     article.getByText(
-      /API 응답을 하나씩.*화면에서 조건을 고르고 저장하고 결과를 비교하는 E2E 자동화.*화면, 요청, 저장된 값.*메뉴가 서로 연결된 부분/,
+      /API 응답을 하나씩.*화면에서 직접 고르고 저장하고 결과를 비교하는 E2E.*화면, 요청, 저장된 값.*메뉴가 서로 연결된 부분/,
     ),
   ).toBeVisible();
   await expect(
+    article.getByText(/같은 시나리오를 서버 이름만 바꿔\(대표 사례 5\).*개발 서버부터 운영 서버/),
+  ).toBeVisible();
+  const servers = article.locator('.pairs').first();
+  await expect(servers).toBeVisible();
+  await expect(servers.locator('li span:first-child')).toHaveText([
+    '서버',
+    '개발 서버',
+    '테스트 서버',
+    '스테이징 서버',
+    '운영 서버',
+  ]);
+  await expect(servers.locator('li span:last-child')).toHaveText([
+    '한 일',
+    '개발 중인 기능을 Playwright로 먼저 확인',
+    /이번 배포.*시나리오로 하나씩 더하며 개발.*전체가 문제없이 통과하면 스테이징으로/,
+    /배포 2~3일 전에.*전체 테스트와 이번 배포 시나리오를 모두 실행.*보통 하루, 길면 이틀.*실제 데이터.*데이터가 많을 때만/,
+    /배포 뒤 이번에 배포된 시나리오를 실행.*설정을 바꾸는 시나리오는 빼고 확인/,
+  ]);
+  await expect(
     article.getByText(
-      /E2E 자동화.*스테이징 서버에서 하루 동안.*같은 시나리오.*구조\(대표 사례 5\)/,
+      /대규모 배포는 여러 번.*그중 하나가.*Flask에서 FastAPI로.*통계 계산.*개발·테스트 서버에서 통과한 E2E 자동화.*스테이징 서버에서 하루 동안/,
     ),
   ).toBeVisible();
   await expectTable(
@@ -312,13 +341,46 @@ export async function expectApiTable(article: Locator) {
       [/조회 조건\s*API 17개, 필수 조회 조건·최대 개수·정렬 기준/, '111'],
       [/한 번에 가져갈 개수\s*목록 14곳, 화면에서 고를 수 있는 개수만 통과/, '104'],
       ['비정상 접근 차단', '11'],
+      [/요청 횟수 제한\s*조회·통계 API 54개, 한꺼번에 몰린 요청/, '54'],
     ],
-    ['합계', '226'],
+    ['합계', '280'],
   );
   await expect(
     article.getByText(
       /막혀야 할 요청 20개가 통과.*배포한 뒤.*111개 모두.*같은 배포.*개수 제한과 접근 차단/,
     ),
+  ).toBeVisible();
+  await expect(
+    article.getByText(
+      /백엔드 부팀장님이.*긴급 핫픽스로 스테이징.*조회·통계 API 54개.*잠시 쉰 뒤.*다시 정상으로/,
+    ),
+  ).toBeVisible();
+  await expect(
+    article.getByText(
+      /예전 통계 API 8개.*더 많이 막혔습니다.*메뉴마다.*안내가 달랐고.*화면 전체가 오류 화면.*두 가지 모두 개발팀에 공유.*수정해 배포한 뒤 다시 확인/,
+    ),
+  ).toBeVisible();
+}
+
+export async function expectAutomationHistory(article: Locator) {
+  await expect(
+    article.getByText(
+      /파인테크소프트에서 Selenium을 TypeScript로.*Selenium IDE.*GC메디아이.*Playwright Inspector.*공통 동작/,
+    ),
+  ).toBeVisible();
+  await expect(
+    article.getByText(/기획·설계·검증은 Claude와, 개발은 Codex와.*같은 수정을 세 번씩/),
+  ).toBeVisible();
+  await expect(
+    article.getByText(/프로젝트 전체.*시나리오는 하나로.*서버마다 다른 값만 환경 파일로/),
+  ).toBeVisible();
+  await expect(
+    article.getByText(
+      /2026년 6월에 하나로 합친 직후 시나리오 파일은 49개.*업무 틈틈이.*약 6주 만에 156개, 2026년 9월에는 215개/,
+    ),
+  ).toBeVisible();
+  await expect(
+    article.getByText(/서버별 사본은 만들지 않았고.*설정을 바꾸는 테스트.*운영 서버.*제외/),
   ).toBeVisible();
 }
 

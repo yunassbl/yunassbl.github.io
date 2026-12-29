@@ -183,11 +183,11 @@ test('the introduction pairs QA responsibilities with the latest product and too
   await expect(statement).toHaveCSS('font-size', '28px');
   await expect(intro.locator('.intro p')).toHaveText([
     /QA로 5년.*GC메디아이.*CRM의 유일한 QA.*배포 확인/,
-    /Playwright.*911개.*요청과 저장된 값, 통계 값까지.*Sentry.*소스를 추적/,
+    /Playwright.*1,162개.*요청과 저장된 값, 통계 값까지.*Sentry.*소스를 추적/,
   ]);
   await expect(intro.locator('.intro b')).toHaveText([
     '병원용 CRM의 유일한 QA',
-    'Playwright 웹 자동화 테스트 911개',
+    'Playwright 웹 자동화 테스트 1,162개',
     '요청과 저장된 값, 통계 값까지',
   ]);
   const brief = intro.getByRole('complementary', { name: '요약' });

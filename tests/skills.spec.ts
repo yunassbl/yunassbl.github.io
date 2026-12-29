@@ -6,8 +6,8 @@ const skills = [
   {
     name: 'Playwright',
     work: [
-      /^화면 시나리오 E2E 685개/,
-      /^API 요청 테스트 226개: AI 대량 조회 방어 로직 검증/,
+      /^화면 시나리오 E2E 882개/,
+      /^API 요청 테스트 280개: AI 대량 조회 방어 로직 검증/,
       /시나리오 하나.*4개 서버/,
       /테스트 데이터.*요청과 저장된 값.*다시 계산한 값/,
     ],
@@ -71,15 +71,18 @@ async function expectSelection(section: Locator, ...open: number[]) {
     await expect(tasks).toHaveText(work);
     if (index === 0) {
       await expect(tasks.nth(0).locator('ul > li')).toHaveText([
-        '531개: 조회 화면 14개의 필터와 조회 권한',
+        '535개: 조회 화면 14개의 필터와 조회 권한',
         '58개: 통계 화면 11개의 금액 비교',
-        '66개: 핫픽스 회귀, 엑셀 다운로드, 통합차트',
-        '30개: 환경설정, 예약 캘린더, 접수 등',
+        '108개: 핫픽스 회귀, 엑셀 다운로드, 통합차트',
+        '100개: 자동 문자 설정',
+        '31개: 모바일 접수',
+        '50개: 환경설정, 예약 캘린더, 접수 등',
       ]);
       await expect(tasks.nth(1).locator('ul > li')).toHaveText([
         '111개: API 17개에 조건을 바꿔 보낸 요청',
         '104개: 목록 14곳의 가져갈 개수 제한',
         '11개: 비정상 접근 차단',
+        '54개: API 54개의 요청 횟수 제한',
       ]);
     }
   }

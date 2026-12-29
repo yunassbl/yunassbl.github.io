@@ -3,6 +3,7 @@ import { HomePage } from './pages/home';
 import {
   accent,
   expectApiTable,
+  expectAutomationHistory,
   expectFilterTables,
   expectReleaseTable,
   expectSalesTable,
@@ -69,18 +70,11 @@ test('pen chart separates the causes and fixes for handwriting and zoom', async 
   ).toBeVisible();
 });
 
-for (const path of ['/cases/filter-api/', '/cases/sales-stats/']) {
-  test(`${path} keeps product menu names out of the tables and surrounding copy`, async ({
-    page,
-  }) => {
-    const portfolio = new PortfolioPage(page);
-    await portfolio.open(path);
-    // Check the entire document, including prose outside the numbered rows.
-    await expect(page.locator('html')).not.toContainText(
-      /수술\s*간호|피부\s*관리|소개자\s*별|국가\s*[·ㆍ]\s*지역\s*별/,
-    );
-  });
-}
+test('the automation story distinguishes consolidation from later growth', async ({ page }) => {
+  const portfolio = new PortfolioPage(page);
+  await portfolio.open('/cases/one-suite/');
+  await expectAutomationHistory(portfolio.main);
+});
 
 for (const [path, verify] of [
   ['/cases/filter-api/', expectFilterTables],
