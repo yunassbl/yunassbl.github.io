@@ -345,6 +345,15 @@ export async function expectApiTable(article: Locator) {
     ],
     ['합계', '280'],
   );
+  // The inline group in a table note must not inherit the note's block layout.
+  await expect(tables.last().getByText('조회·통계', { exact: true })).toHaveCSS(
+    'display',
+    'inline',
+  );
+  await expect(article.locator('p').getByText('조회·통계', { exact: true })).toHaveCSS(
+    'white-space',
+    'nowrap',
+  );
   await expect(
     article.getByText(
       /막혀야 할 요청 20개가 통과.*배포한 뒤.*111개 모두.*같은 배포.*개수 제한과 접근 차단/,

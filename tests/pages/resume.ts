@@ -94,7 +94,7 @@ export class ResumePage extends PortfolioPage {
     ]);
     const projects = this.main.locator('.dots').last().locator('li');
     await expect(projects).toHaveText([
-      '그냥 챙겨요: 복약 알림과 기록 앱 (출시 준비 중)',
+      '그냥 챙겨요: 직접 만드는 복약 알림과 AI 상담 앱 (출시 준비 중)',
       'Just Admin: React 관리자 화면 템플릿 공개',
       'Just Portfolio: Flutter Web 포트폴리오 템플릿 공개',
     ]);

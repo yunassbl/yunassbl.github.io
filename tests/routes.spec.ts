@@ -244,7 +244,9 @@ test('home has the right destinations for every story and contact action', async
   const app = portfolio.main.locator('#projects .app');
   await expect(app).not.toContainText('264개');
   await expect(app.locator('p')).toHaveCount(1);
-  await expect(app.locator('p')).toHaveText(/^복약 알림과 기록 앱입니다/);
+  await expect(app.locator('p')).toHaveText(
+    '직접 기획하고 만들고 있는 복약 앱입니다. 알림과 기록 외에, 약에 대해 AI에게 물어보거나 AI와 상담할 수 있습니다. 만들면서 자정을 넘긴 체크, 시간대 변경, 알림 권한 거부처럼 놓치기 쉬운 상황을 테스트로 정리했습니다.',
+  );
   const contact = portfolio.main.locator('#contact');
   await expect(contact.locator('.in')).toHaveCSS('text-align', 'center');
   const buttons = contact.locator('.pills a');

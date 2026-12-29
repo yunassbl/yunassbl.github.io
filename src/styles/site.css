@@ -83,6 +83,9 @@ dd,
 li {
   text-wrap: pretty;
 }
+.nb {
+  white-space: nowrap;
+}
 a {
   color: inherit;
   text-underline-offset: 4px;
@@ -628,7 +631,7 @@ pre .a {
   border: 0;
   padding-bottom: 8px;
 }
-.pairs span:first-child {
+.pairs li > span:first-child {
   color: var(--dim);
 }
 .ab {
@@ -989,8 +992,8 @@ pre .a {
 .tally tbody th {
   font-weight: 600;
 }
-.tally th span,
-.tally td span {
+.tally th > span:not(.nb),
+.tally td > span:not(.nb) {
   display: block;
   color: var(--dim);
   font-weight: 400;
