@@ -10,3 +10,7 @@ output/
 *.log
 codexProgress.md
 claudeProgress.md
+
+# 로컬 기획·시안 파일 (공개하지 않음)
+portfolioSpec.md
+design/
