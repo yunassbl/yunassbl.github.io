@@ -4,19 +4,32 @@ export const featuredApp = {
   resume: '직접 만드는 복약 알림과 AI 상담 앱',
 };
 
-export const projects = [
+const forFun = {
+  title: '그냥 뭐하지?',
+  body: "'오늘 뭐 먹지' 같은 사소한 고민을 AI로 골라주는 Svelte 웹 서비스.",
+  demo: 'https://just-forfun.vercel.app/',
+  repo: 'https://github.com/yunassbl/just_forfun',
+};
+
+const templates = [
   {
     title: 'Just Admin',
-    resume: 'React 관리자 화면 템플릿 공개',
     body: '누구나 쓸 수 있는 React 관리자 화면 템플릿.',
     demo: 'https://yunassbl.github.io/just_admin/',
     repo: 'https://github.com/yunassbl/just_admin',
   },
   {
     title: 'Just Portfolio',
-    resume: 'Flutter Web 포트폴리오 템플릿 공개',
     body: 'Flutter Web으로 만든 포트폴리오 템플릿.',
     demo: 'https://yunassbl.github.io/just_portfolio/',
     repo: 'https://github.com/yunassbl/just_portfolio',
   },
+];
+
+export const projects = [forFun, ...templates];
+
+// 인쇄할 때 두 쪽에 들어가도록 공개 템플릿은 한 줄로 소개한다.
+export const publishedProjectLines = [
+  `${forFun.title}: Svelte와 AI로 만든 추천 웹 서비스 공개`,
+  `${templates.map((project) => project.title).join(', ')}: React·Flutter Web 템플릿 공개`,
 ];

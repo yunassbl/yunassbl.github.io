@@ -1,5 +1,6 @@
 export const profile = {
   name: '김정연',
+  copyrightYears: '2026–2027',
   role: 'QA 엔지니어',
   title: '김정연 | QA Engineer',
   email: 'jjjyyun@gmail.com',

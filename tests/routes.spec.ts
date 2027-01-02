@@ -222,6 +222,55 @@ test('the contact invitation and email fit phone and desktop layouts', async ({ 
   }
 });
 
+test('projects show the right descriptions, order and named links', async ({ page }) => {
+  const home = new PortfolioPage(page);
+  await home.open('/#projects');
+  const section = home.main.locator('#projects');
+  const app = section.locator('.app');
+  await expect(app).not.toContainText('264개');
+  await expect(app.locator('p')).toHaveCount(1);
+  await expect(app.locator('p')).toHaveText(
+    '직접 기획하고 만들고 있는 복약 앱입니다. 알림과 기록 외에, 약에 대해 AI에게 물어보거나 AI와 상담할 수 있습니다. 만들면서 자정을 넘긴 체크, 시간대 변경, 알림 권한 거부처럼 놓치기 쉬운 상황을 테스트로 정리했습니다.',
+  );
+  const projects = [
+    {
+      title: '그냥 뭐하지?',
+      body: "'오늘 뭐 먹지' 같은 사소한 고민을 AI로 골라주는 Svelte 웹 서비스.",
+      demo: 'https://just-forfun.vercel.app/',
+      repo: 'https://github.com/yunassbl/just_forfun',
+    },
+    {
+      title: 'Just Admin',
+      body: '누구나 쓸 수 있는 React 관리자 화면 템플릿.',
+      demo: 'https://yunassbl.github.io/just_admin/',
+      repo: 'https://github.com/yunassbl/just_admin',
+    },
+    {
+      title: 'Just Portfolio',
+      body: 'Flutter Web으로 만든 포트폴리오 템플릿.',
+      demo: 'https://yunassbl.github.io/just_portfolio/',
+      repo: 'https://github.com/yunassbl/just_portfolio',
+    },
+  ];
+  await expect(section.getByRole('heading', { level: 3 })).toHaveText([
+    '그냥 챙겨요 출시 준비 중',
+    ...projects.map((project) => project.title),
+  ]);
+  const rows = section.getByRole('listitem');
+  await expect(rows).toHaveCount(projects.length);
+  for (const [index, { title, body, demo, repo }] of projects.entries()) {
+    const row = rows.nth(index);
+    await expect(row.getByRole('heading', { level: 3 })).toHaveText(title);
+    await expect(row.locator('p')).toHaveText(`${body} 데모 ${title}, 코드 ${title}`);
+    const links = row.getByRole('link');
+    await expect(links).toHaveCount(2);
+    await expect(links.nth(0)).toHaveAccessibleName(`데모 ${title}`);
+    await expect(links.nth(0)).toHaveAttribute('href', demo);
+    await expect(links.nth(1)).toHaveAccessibleName(`코드 ${title}`);
+    await expect(links.nth(1)).toHaveAttribute('href', repo);
+  }
+});
+
 test('home has the right destinations for every story and contact action', async ({ page }) => {
   const portfolio = new PortfolioPage(page);
   await portfolio.open('/');
@@ -236,17 +285,6 @@ test('home has the right destinations for every story and contact action', async
     });
     await expect(link).toHaveAttribute('href', path);
   }
-  await expect(portfolio.main.locator('#projects').getByRole('heading', { level: 3 })).toHaveText([
-    '그냥 챙겨요 출시 준비 중',
-    'Just Admin',
-    'Just Portfolio',
-  ]);
-  const app = portfolio.main.locator('#projects .app');
-  await expect(app).not.toContainText('264개');
-  await expect(app.locator('p')).toHaveCount(1);
-  await expect(app.locator('p')).toHaveText(
-    '직접 기획하고 만들고 있는 복약 앱입니다. 알림과 기록 외에, 약에 대해 AI에게 물어보거나 AI와 상담할 수 있습니다. 만들면서 자정을 넘긴 체크, 시간대 변경, 알림 권한 거부처럼 놓치기 쉬운 상황을 테스트로 정리했습니다.',
-  );
   const contact = portfolio.main.locator('#contact');
   await expect(contact.locator('.in')).toHaveCSS('text-align', 'center');
   const buttons = contact.locator('.pills a');
@@ -258,7 +296,7 @@ test('home has the right destinations for every story and contact action', async
     '/resume/',
     'https://github.com/yunassbl/yunassbl.github.io',
   ]);
-  await expect(contact.locator('.copy')).toHaveText('© 2026 김정연');
+  await expect(contact.locator('.copy')).toHaveText('© 2026–2027 김정연');
   await expect(contact.locator('footer.run')).toContainText('이 사이트의 최근 테스트');
   await expect(contact.getByRole('link', { name: 'jjjyyun@gmail.com' })).toHaveAttribute(
     'href',

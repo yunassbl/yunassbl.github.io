@@ -1,12 +1,5 @@
 import { profile, ui } from './site';
-import { featuredApp, projects } from './projects';
-
-const preparing = projects.filter((project) => !project.demo);
-const upcomingLines = preparing.length
-  ? [
-      `${preparing.map((p) => p.title).join(', ')}: ${preparing.map((p) => p.resume).join(', ')} (${ui.upcoming})`,
-    ]
-  : [];
+import { featuredApp, publishedProjectLines } from './projects';
 
 export const resume = {
   title: `${profile.name} ${ui.resume}`,
@@ -35,9 +28,6 @@ export const resume = {
   ],
   projectLines: [
     `${featuredApp.title}: ${featuredApp.resume} (${ui.upcoming})`,
-    ...projects
-      .filter((project) => project.demo)
-      .map((project) => `${project.title}: ${project.resume}`),
-    ...upcomingLines,
+    ...publishedProjectLines,
   ],
 };
